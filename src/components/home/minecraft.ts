@@ -1,4 +1,4 @@
-import {API_URL} from "@/app/config";
+import {SERVER_API_URL} from "@/app/config";
 
 export interface PlatformProject {
     id: string;
@@ -40,7 +40,7 @@ export interface Project {
 
 export async function fetchMinecraft(): Promise<MinecraftProjects | null> {
     try {
-        const res = await fetch(`${API_URL}/projects/minecraft`, {next: {revalidate: 600}});
+        const res = await fetch(`${SERVER_API_URL}/projects/minecraft`, {next: {revalidate: 600}, signal: AbortSignal.timeout(5000)});
         return res.ok ? await res.json() : null;
     } catch {
         return null;

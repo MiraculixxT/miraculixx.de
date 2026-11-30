@@ -1,13 +1,14 @@
 import Link from "next/link";
 import type {CSSProperties} from "react";
 import Display from "@/components/site/Display";
+import {SERVER_API_URL} from "@/app/config";
 import type {MetaResponse, OverviewResponse} from "@/components/stats/ig/types";
 
-const BASE = process.env.NEXT_PUBLIC_IG_STATS_API_BASE ?? "https://api.miraculixx.de/stats/ig";
+const BASE = `${SERVER_API_URL}/stats/ig`;
 
 async function get<T>(path: string): Promise<T | null> {
     try {
-        const res = await fetch(`${BASE}/${path}`, {next: {revalidate: 3600}});
+        const res = await fetch(`${BASE}/${path}`, {next: {revalidate: 3600}, signal: AbortSignal.timeout(5000)});
         return res.ok ? await res.json() : null;
     } catch {
         return null;
