@@ -6,6 +6,9 @@ export const DEFAULT_RAIL = ["veinminer"];
 /** VeinMiner ships as the base mod plus client and enchantment addon, its page combines the downloads of all three */
 export const VEINMINER_PARTS = ["veinminer", "veinminer-client", "veinminer-enchantment"];
 
+/** Projects whose page combines others: the extra parts are not listed on their own in the admin rail editor */
+export const COMBINED: Record<string, string[]> = { veinminer: VEINMINER_PARTS };
+
 export const projectHref = (slug: string) => `/stats/mc/${slug}`;
 
 // Modrinth slug -> CurseForge slug where the names differ, everything else is matched by slug or name

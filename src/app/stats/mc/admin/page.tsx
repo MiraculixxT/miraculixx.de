@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { accessProtectedAPI } from "@/components/apiRequests";
 import { PROJECTS_PATH, clientGet } from "@/components/stats/mc/api";
+import { COMBINED } from "@/components/stats/mc/projects";
 import type { MinecraftProjects, PlatformProject, RailConfig } from "@/components/stats/mc/types";
 import { Card, ErrorNote, formatNumber } from "@/components/stats/mc/ui";
 
@@ -12,8 +13,8 @@ type Result = { loading: boolean; message: string | null; error: string | null }
 const IDLE: Result = { loading: false, message: null, error: null };
 
 async function call(path: string, method = "GET", body: unknown = null) {
-  const headers: HeadersInit = body ? { "Content-Type": "application/json" } : {};
-  const response = await accessProtectedAPI(path, headers, PREV, method, body ? JSON.stringify(body) : null);
+  // No JSON content type: the API's CORS rejects non-simple ones with 403, it parses the raw body anyway
+  const response = await accessProtectedAPI(path, {}, PREV, method, body ? JSON.stringify(body) : null);
   const text = await response.text();
   if (!response.ok) throw new Error(`Request failed (${response.status})${text ? `: ${text}` : ""}`);
   return text;
@@ -74,14 +75,14 @@ function Recalc() {
 }
 
 function RailEditor() {
-  const [projects, setProjects] = useState<PlatformProject[] | null>(null);
+  const [projects, setProjects] = useState<RailProject[] | null>(null);
   const [visible, setVisible] = useState<Set<string> | null>(null);
   const [saved, setSaved] = useState<string[]>([]);
   const [state, setState] = useState<Result>(IDLE);
 
   useEffect(() => {
     clientGet<MinecraftProjects>(PROJECTS_PATH)
-      .then((p) => setProjects(p.modrinth?.projects ?? []))
+      .then((p) => setProjects(combine(p.modrinth?.projects ?? [])))
       .catch(() => setState({ ...IDLE, error: "Could not load the project list" }));
     call("stats/mc/rail")
       .then((text) => {
@@ -142,7 +143,7 @@ function RailEditor() {
                   ) : <span className="h-9 w-9 rounded-[10px] bg-mr-button" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-mr-contrast">{p.name}</span>
-                    <span className="block text-xs text-mr-secondary">{formatNumber(p.downloads)} downloads · {p.slug}</span>
+                    <span className="block truncate text-xs text-mr-secondary">{formatNumber(p.downloads)} downloads · {p.parts.length ? `with ${p.parts.join(", ")}` : p.slug}</span>
                   </span>
                   <span aria-hidden className={`relative h-5 w-9 shrink-0 rounded-full transition ${on ? "bg-mr-brand" : "bg-mr-button"}`}>
                     <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-mr-contrast transition-all ${on ? "left-[18px]" : "left-0.5"}`} />
@@ -155,6 +156,17 @@ function RailEditor() {
       )}
     </Card>
   );
+}
+
+type RailProject = PlatformProject & { parts: string[] };
+
+/** Folds combined parts into their main project: summed downloads, part names listed */
+function combine(projects: PlatformProject[]): RailProject[] {
+  const folded = new Set(Object.entries(COMBINED).flatMap(([main, parts]) => parts.filter((p) => p !== main)));
+  return projects.filter((p) => !folded.has(p.slug)).map((p) => {
+    const parts = (COMBINED[p.slug] ?? []).filter((s) => s !== p.slug).map((s) => projects.find((o) => o.slug === s)).filter((o) => o !== undefined);
+    return { ...p, downloads: p.downloads + parts.reduce((a, o) => a + o.downloads, 0), parts: parts.map((o) => o.name) };
+  });
 }
 
 const rank = (saved: string[], slug: string) => {
