@@ -7,6 +7,7 @@ const tools = [
     {href: "/stats/ig", title: "Instant Gaming dashboard", text: "Game count, discount percentages and absolute discount trends over time.", color: "#ff2bd6"},
     {href: "/stats/ig/games", title: "Instant Gaming games", text: "Filter and sort every game by discount, absolute discount and price, with full history.", color: "#00fff0"},
     {href: "/stats/ig/giveaways", title: "Instant Gaming giveaways", text: "Current giveaways with codes that resolve on their own.", color: "#c6ff00"},
+    {href: "/stats/mc", title: "Minecraft projects", text: "Modrinth downloads over time, Minecraft version usage and VeinMiner settings from live metrics.", color: "#1bd96a"},
 ];
 
 export default function StatisticsHome() {

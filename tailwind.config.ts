@@ -23,6 +23,19 @@ export default {
           accent: "#ff4d6d",
           gold: "#ffe27a",
         },
+        mr: {
+          bg: "#16181c",
+          raised: "#27292e",
+          button: "#33363d",
+          divider: "#33363d",
+          text: "#b0bac5",
+          secondary: "#96a2b0",
+          contrast: "#ecf9fb",
+          brand: "#1bd96a",
+          red: "#ff496e",
+          orange: "#ffa347",
+          blue: "#4f9cff",
+        },
         ig: {
           orange: "#ff5400",
           hover: "#ffa700",
@@ -45,9 +58,12 @@ export default {
       borderRadius: {
         ig: "10px",
         "ig-sm": "7px",
+        mr: "16px",
+        "mr-sm": "12px",
       },
       fontFamily: {
         barlow: ["var(--font-barlow)", "Arial", "sans-serif"],
+        inter: ["var(--font-inter)", "Arial", "sans-serif"],
         pixel: ["var(--font-pixel)", "monospace"],
         silk: ["var(--font-silk)", "monospace"],
         body: ["var(--font-body)", "sans-serif"],
