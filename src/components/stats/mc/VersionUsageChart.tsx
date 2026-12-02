@@ -8,7 +8,7 @@ import type { HistoryResponse } from "./types";
 import { Controls, Field, Segmented, formatDay, formatNumber, formatPercent, topSeries } from "./ui";
 import { useRemote } from "./useRemote";
 
-const RANGES = [
+export const HISTORY_RANGES = [
   { value: 30, label: "30d" },
   { value: 90, label: "90d" },
   { value: 365, label: "1y" },
@@ -16,14 +16,15 @@ const RANGES = [
 ];
 
 /** Active installs per Minecraft version over time, from the daily metrics snapshot */
-export default function VersionUsageChart({ initial, title = "Minecraft Version Usage", subtitle = "Active installs reporting metrics, per Minecraft version" }: {
+export default function VersionUsageChart({ initial, title = "Minecraft Version Usage", subtitle = "Active installs reporting metrics, per Minecraft version", path = historyPath }: {
   initial: HistoryResponse | null;
   title?: string;
   subtitle?: string;
+  path?: (days?: number) => string;
 }) {
   const [days, setDays] = useState(HISTORY_DAYS);
   const [share, setShare] = useState(false);
-  const { data, loading, error } = useRemote<HistoryResponse>(historyPath(days), historyPath(), initial);
+  const { data, loading, error } = useRemote<HistoryResponse>(path(days), path(), initial);
 
   const chart = useMemo(() => {
     if (!data) return { series: [], ticks: [], labels: [] };
@@ -53,7 +54,7 @@ export default function VersionUsageChart({ initial, title = "Minecraft Version 
       controls={
         <Controls>
           <Field label="Time range">
-            <Segmented small options={RANGES} value={days} onChange={setDays} />
+            <Segmented small options={HISTORY_RANGES} value={days} onChange={setDays} />
           </Field>
           <Field label="Values">
             <Segmented small options={[{ value: 0, label: "Installs" }, { value: 1, label: "Share" }]} value={share ? 1 : 0} onChange={(v) => setShare(v === 1)} />

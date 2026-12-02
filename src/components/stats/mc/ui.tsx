@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { ChartSeries, Interval } from "./types";
+import type { ChartSeries, Counts, Interval } from "./types";
 
 export const PALETTE = ["#1bd96a", "#e0a325", "#4fa7f5", "#ff4a5e", "#22a352", "#f2e30c", "#e14fd0", "#1a85c8"];
 export const OTHER_COLOR = "#6d7480";
@@ -21,6 +21,14 @@ const PLATFORM_NAMES: Record<string, string> = {
   velocity: "Velocity", bungeecord: "BungeeCord", datapack: "Datapack", vanilla: "Vanilla", unknown: "Unknown",
 };
 export const platformName = (key: string) => PLATFORM_NAMES[key] ?? key.replace(/^./, (c) => c.toUpperCase());
+
+export const entries = (counts: Counts | undefined): [string, number][] => Object.entries(counts ?? {}).sort((a, b) => b[1] - a[1]);
+
+export function formatMinutes(minutes: number) {
+  if (minutes < 60) return `${Math.round(minutes)} min`;
+  const hours = minutes / 60;
+  return `${hours.toLocaleString("en-US", { maximumFractionDigits: hours < 100 ? 1 : 0 })} h`;
+}
 
 /** Newest Minecraft version first (26.3 before 1.21.11), "unknown" last */
 export function compareVersionsDesc(a: string, b: string) {

@@ -84,6 +84,41 @@ export interface VMStats {
   };
 }
 
+/** active = installs right now, the rest sums up the last usageDays days */
+export interface MCHUsage {
+  active: number;
+  played: number;
+  starts: number;
+  minutes: number;
+}
+
+export interface MCHChallenge {
+  key: string;
+  keyed: MCHUsage;
+  free: MCHUsage;
+  allTime?: { played: number; starts: number; minutes: number; since: string };
+}
+
+export interface MCHStats {
+  generatedAt: string;
+  usageDays: number;
+  servers: {
+    total: number;
+    /** Servers with a connected MUtils account */
+    keyed: number;
+    platforms: Counts;
+    mcVersions: Counts;
+    versions: Counts;
+    addons: Range;
+    withAddons: number;
+  };
+  challenges: MCHChallenge[];
+}
+
+export interface MCHHistory extends HistoryResponse {
+  challenges: { key: string; active: number[]; played: number[]; starts: number[]; minutes: number[] }[];
+}
+
 export interface PlatformProject {
   id: string;
   slug: string;

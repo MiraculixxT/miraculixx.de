@@ -15,8 +15,10 @@ export function downloadsPath(query: DownloadsQuery) {
   return `/stats/mc/downloads?${params}`;
 }
 
-export const historyPath = (days = HISTORY_DAYS) => `/vm/metrics/history?days=${days}`;
-export const VM_STATS_PATH = "/vm/metrics/stats";
+export const historyPath = (days = HISTORY_DAYS) => `/metrics/vm/history?days=${days}`;
+export const VM_STATS_PATH = "/metrics/vm/stats";
+export const mchHistoryPath = (days = HISTORY_DAYS) => `/metrics/mch/history?days=${days}`;
+export const MCH_STATS_PATH = "/metrics/mch/stats";
 export const PROJECTS_PATH = "/projects/minecraft";
 
 export const RAIL_PATH = "/stats/mc/rail";

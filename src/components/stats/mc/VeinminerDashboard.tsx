@@ -7,12 +7,10 @@ import PageBackdrop from "./PageBackdrop";
 import ProjectHeader from "./ProjectHeader";
 import Summary, { downloadFacts, leaderSince, type Fact } from "./Summary";
 import type { Counts, DownloadsResponse, HistoryResponse, PlatformProject, Range, VMBuild, VMStats } from "./types";
-import { BarList, Card, DownloadIcon, ErrorNote, GroupDivider, Kpi, Segmented, ServerIcon, BoxIcon, formatDay, formatNumber, formatPercent, platformName, selectClass } from "./ui";
+import { BarList, Card, DownloadIcon, ErrorNote, GroupDivider, Kpi, Segmented, ServerIcon, BoxIcon, entries, formatDay, formatNumber, formatPercent, platformName, selectClass } from "./ui";
 import { useDownloads } from "./useDownloads";
 import { useRemote } from "./useRemote";
 import VersionUsageChart from "./VersionUsageChart";
-
-const entries = (counts: Counts | undefined): [string, number][] => Object.entries(counts ?? {}).sort((a, b) => b[1] - a[1]);
 
 function merge(...maps: (Counts | undefined)[]) {
   const result: Counts = {};
