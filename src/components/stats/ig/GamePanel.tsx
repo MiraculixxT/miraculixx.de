@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fetchGameHistory } from "./clientApi";
-import type { AvailabilitySpan, GameHistoryPoint, GameRow } from "./types";
-import { CHART, ChartTooltip, DiscountBadge, PlatformIcon, Tag, formatDate, formatMoney, productLink } from "./ui";
+import type { AvailabilitySpan, GameHistoryPoint, GameHistoryResponse, GameRow } from "./types";
+import { CHART, ChartTooltip, DiscountBadge, PlatformIcon, Tag, formatDate, formatMoney, gameHref, productLink } from "./ui";
 
 type ChartPoint = { t: number; price: number | null; retail: number | null; discount: number | null; samples: number; isolated?: boolean };
 type SpanState = "in" | "out" | "partial";
@@ -14,14 +14,44 @@ const SPAN_CLASS: Record<SpanState, string> = { in: "bg-ig-green", out: "bg-ig-r
 const SPAN_LABEL: Record<SpanState, string> = { in: "In stock", out: "Out of stock", partial: "Partly in stock" };
 
 export default function GamePanel({ game, onClose }: { game: GameRow; onClose: () => void }) {
-  const [points, setPoints] = useState<GameHistoryPoint[]>([]);
-  const [availability, setAvailability] = useState<AvailabilitySpan[]>([]);
-  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-2 backdrop-blur-sm sm:p-6" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={game.name}
+        className="relative my-auto w-full max-w-5xl overflow-hidden rounded-ig bg-ig-dark shadow-2xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <GameDetails game={game} onClose={onClose} />
+      </div>
+    </div>
+  );
+}
+
+/** Shared by the panel and the game page, which passes the history from its server render */
+export function GameDetails({ game, history, onClose }: { game: GameRow; history?: GameHistoryResponse; onClose?: () => void }) {
+  const [points, setPoints] = useState<GameHistoryPoint[]>(history?.points ?? []);
+  const [availability, setAvailability] = useState<AvailabilitySpan[]>(history?.availability ?? []);
+  const [loading, setLoading] = useState(!history);
   const [error, setError] = useState<string | null>(null);
   const [bannerIndex, setBannerIndex] = useState(0);
   const [zoom, setZoom] = useState<[number, number] | null>(null);
+  const Heading = onClose ? "h2" : "h1";
 
   useEffect(() => {
+    if (history) return;
     const controller = new AbortController();
     setLoading(true);
     setError(null);
@@ -40,18 +70,7 @@ export default function GamePanel({ game, onClose }: { game: GameRow; onClose: (
       })
       .finally(() => setLoading(false));
     return () => controller.abort();
-  }, [game.id]);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [onClose]);
+  }, [game.id, history]);
 
   const banners = [
     `https://gaming-cdn.com/img/products/${game.id}/pcover/${game.id}.jpg`,
@@ -66,20 +85,14 @@ export default function GamePanel({ game, onClose }: { game: GameRow; onClose: (
   }, [points]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-2 backdrop-blur-sm sm:p-6" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={game.name}
-        className="relative my-auto w-full max-w-5xl overflow-hidden rounded-ig bg-ig-dark shadow-2xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="relative h-56 w-full bg-ig-ultra-dark sm:h-72">
-          {banners[bannerIndex] ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={banners[bannerIndex]} alt="" className="h-full w-full object-cover" onError={() => setBannerIndex((i) => i + 1)} />
-          ) : null}
-          <div className="absolute inset-0 bg-gradient-to-t from-ig-dark via-ig-dark/30 to-transparent" />
+    <>
+      <div className="relative h-56 w-full bg-ig-ultra-dark sm:h-72">
+        {banners[bannerIndex] ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={banners[bannerIndex]} alt="" className="h-full w-full object-cover" onError={() => setBannerIndex((i) => i + 1)} />
+        ) : null}
+        <div className="absolute inset-0 bg-gradient-to-t from-ig-dark via-ig-dark/30 to-transparent" />
+        {onClose ? (
           <button
             type="button"
             aria-label="Close"
@@ -88,74 +101,75 @@ export default function GamePanel({ game, onClose }: { game: GameRow; onClose: (
           >
             ×
           </button>
-        </div>
+        ) : null}
+      </div>
 
-        <div className="relative -mt-20 space-y-5 px-4 pb-6 sm:px-8">
-          <div className="grid gap-5 md:grid-cols-[1fr_300px]">
-            <div className="space-y-3">
-              <h2 className="text-3xl font-bold leading-tight drop-shadow">{game.name}</h2>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ig-very-light">
-                <span className="flex items-center gap-1.5"><PlatformIcon type={game.type} size={18} />{game.type}</span>
-                <span className="flex items-center gap-1.5">
-                  <span aria-hidden className={`h-2 w-2 rounded-full ${game.inStock ? "bg-ig-green" : "bg-ig-red"}`} />
-                  {game.inStock ? "In stock" : "Out of stock"}
-                </span>
-                <span className="text-ig-medium-light">ID {game.id}</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {game.topseller ? <Tag tone="orange">Topseller</Tag> : null}
-                {game.preorder ? <Tag tone="orange">Pre-order</Tag> : null}
-                {game.giftcard ? <Tag tone="orange">Gift card</Tag> : null}
-                {game.categories?.map((category) => <Tag key={category}>{category}</Tag>)}
-              </div>
-              {game.description ? <p className="whitespace-pre-line text-ig-very-light">{game.description}</p> : null}
+      <div className="relative -mt-20 space-y-5 px-4 pb-6 sm:px-8">
+        <div className="grid gap-5 md:grid-cols-[1fr_300px]">
+          <div className="space-y-3">
+            <Heading className="text-3xl font-bold leading-tight drop-shadow">{game.name}</Heading>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ig-very-light">
+              <span className="flex items-center gap-1.5"><PlatformIcon type={game.type} size={18} />{game.type}</span>
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className={`h-2 w-2 rounded-full ${game.inStock ? "bg-ig-green" : "bg-ig-red"}`} />
+                {game.inStock ? "In stock" : "Out of stock"}
+              </span>
+              <span className="text-ig-medium-light">ID {game.id}</span>
+              {onClose ? <a href={gameHref(game.id, game.url)} className="font-bold text-ig-hover hover:underline">Open full page</a> : null}
             </div>
-
-            <aside className="h-fit space-y-3 rounded-ig bg-ig-very-dark p-5">
-              <div className="flex items-center gap-2">
-                <span className="text-ig-medium-light line-through">{formatMoney(game.retail)}</span>
-                <DiscountBadge value={game.discount} />
-              </div>
-              <p className="text-4xl font-bold">{formatMoney(game.price)}</p>
-              <p className="text-sm text-ig-light">You save <span className="font-bold text-white">{formatMoney(game.absDiscount)}</span></p>
-              {!game.inStock ? <p className="text-xs text-ig-light">Last price seen on {formatDate(game.snapshotTs)}</p> : null}
-              <a
-                href={productLink(game.id, game.url)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-12 items-center justify-center rounded-full bg-fire px-5 text-base font-bold transition hover:bg-fire-hover"
-              >
-                View on Instant Gaming
-              </a>
-            </aside>
+            <div className="flex flex-wrap gap-1.5">
+              {game.topseller ? <Tag tone="orange">Topseller</Tag> : null}
+              {game.preorder ? <Tag tone="orange">Pre-order</Tag> : null}
+              {game.giftcard ? <Tag tone="orange">Gift card</Tag> : null}
+              {game.categories?.map((category) => <Tag key={category}>{category}</Tag>)}
+            </div>
+            {game.description ? <p className="whitespace-pre-line text-ig-very-light">{game.description}</p> : null}
           </div>
 
-          {error ? <p role="alert" className="rounded-ig-sm bg-ig-red/10 px-4 py-3 text-sm text-ig-red">{error}</p> : null}
-
-          <AvailabilitySection spans={availability} loading={loading} zoom={zoom} />
-
-          <section className="rounded-ig bg-ig-very-dark p-5">
-            <header className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <h3 className="text-lg font-bold">Price history</h3>
-                {zoom ? (
-                  <button type="button" onClick={() => setZoom(null)} className="rounded-full bg-ig-medium-dark px-3 py-1 text-xs font-bold text-ig-very-light transition hover:bg-ig-orange hover:text-white">
-                    Reset zoom
-                  </button>
-                ) : null}
-              </div>
-              {priceRange ? (
-                <p className="text-sm text-ig-light">
-                  Lowest <span className="font-bold text-white">{formatMoney(priceRange.low.price)}</span> ({formatDate(priceRange.low.snapshotTs)})
-                  {" · "}Highest <span className="font-bold text-white">{formatMoney(priceRange.high.price)}</span>
-                </p>
-              ) : null}
-            </header>
-            <PriceChart points={points} spans={availability} fallback={game} zoom={zoom} onZoom={setZoom} />
-          </section>
+          <aside className="h-fit space-y-3 rounded-ig bg-ig-very-dark p-5">
+            <div className="flex items-center gap-2">
+              <span className="text-ig-medium-light line-through">{formatMoney(game.retail)}</span>
+              <DiscountBadge value={game.discount} />
+            </div>
+            <p className="text-4xl font-bold">{formatMoney(game.price)}</p>
+            <p className="text-sm text-ig-light">You save <span className="font-bold text-white">{formatMoney(game.absDiscount)}</span></p>
+            {!game.inStock ? <p className="text-xs text-ig-light">Last price seen on {formatDate(game.snapshotTs)}</p> : null}
+            <a
+              href={productLink(game.id, game.url)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 items-center justify-center rounded-full bg-fire px-5 text-base font-bold transition hover:bg-fire-hover"
+            >
+              View on Instant Gaming
+            </a>
+          </aside>
         </div>
+
+        {error ? <p role="alert" className="rounded-ig-sm bg-ig-red/10 px-4 py-3 text-sm text-ig-red">{error}</p> : null}
+
+        <AvailabilitySection spans={availability} loading={loading} zoom={zoom} />
+
+        <section className="rounded-ig bg-ig-very-dark p-5">
+          <header className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <h3 className="text-lg font-bold">Price history</h3>
+              {zoom ? (
+                <button type="button" onClick={() => setZoom(null)} className="rounded-full bg-ig-medium-dark px-3 py-1 text-xs font-bold text-ig-very-light transition hover:bg-ig-orange hover:text-white">
+                  Reset zoom
+                </button>
+              ) : null}
+            </div>
+            {priceRange ? (
+              <p className="text-sm text-ig-light">
+                Lowest <span className="font-bold text-white">{formatMoney(priceRange.low.price)}</span> ({formatDate(priceRange.low.snapshotTs)})
+                {" · "}Highest <span className="font-bold text-white">{formatMoney(priceRange.high.price)}</span>
+              </p>
+            ) : null}
+          </header>
+          <PriceChart points={points} spans={availability} fallback={game} zoom={zoom} onZoom={setZoom} />
+        </section>
       </div>
-    </div>
+    </>
   );
 }
 

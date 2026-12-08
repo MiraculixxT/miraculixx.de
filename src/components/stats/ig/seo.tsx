@@ -8,7 +8,7 @@ export function igMetadata({ title, description, path }: { title?: string; descr
   const fullTitle = title ? `${title} · ${IG_SITE_NAME}` : IG_SITE_NAME;
   return {
     metadataBase: new URL("https://miraculixx.de"),
-    title: title ? { absolute: fullTitle } : IG_SITE_NAME,
+    title: { absolute: fullTitle },
     description,
     applicationName: IG_SITE_NAME,
     keywords: ["Instant Gaming", "price tracker", "game deals", "price history", "discounts", "giveaways", "Steam keys"],
@@ -32,7 +32,7 @@ export function igOgImage(title: string, subtitle: string) {
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <span style={{ fontSize: 84, fontWeight: 700, lineHeight: 1 }}>{title}</span>
+          <span style={{ fontSize: title.length > 40 ? 56 : title.length > 22 ? 68 : 84, fontWeight: 700, lineHeight: 1.05 }}>{title}</span>
           <span style={{ fontSize: 34, color: "#d4d4d4", lineHeight: 1.3 }}>{subtitle}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 24, color: "#6d6d6d" }}>

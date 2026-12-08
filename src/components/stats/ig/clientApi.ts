@@ -10,10 +10,10 @@ import type {
 } from "./types";
 
 const DEFAULT_STATS_API_BASE = "https://api.miraculixx.de/stats/ig";
-const STATS_API_BASE = process.env.NEXT_PUBLIC_IG_STATS_API_BASE ?? DEFAULT_STATS_API_BASE;
+export const STATS_API_BASE = process.env.NEXT_PUBLIC_IG_STATS_API_BASE ?? DEFAULT_STATS_API_BASE;
 
-function withSearchParams(path: string, params: Record<string, string | number | boolean | undefined>) {
-  const url = new URL(path, STATS_API_BASE.endsWith("/") ? STATS_API_BASE : `${STATS_API_BASE}/`);
+export function withSearchParams(path: string, params: Record<string, string | number | boolean | undefined>, base = STATS_API_BASE) {
+  const url = new URL(path, base.endsWith("/") ? base : `${base}/`);
 
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === "") {

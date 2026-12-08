@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import React from "react";
+import {SITE_URL} from "@/app/config";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -15,8 +16,13 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Miraculixx",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Miraculixx", template: "%s · Miraculixx" },
   description: "Minecraft mods, data tools and Discord bots made by Miraculixx",
+  applicationName: "Miraculixx",
+  authors: [{ name: "Miraculixx", url: SITE_URL }],
+  openGraph: { type: "website", siteName: "Miraculixx", locale: "en_GB" },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({

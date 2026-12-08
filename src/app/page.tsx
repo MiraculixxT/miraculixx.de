@@ -1,4 +1,10 @@
+import type {Metadata} from "next";
 import Link from "next/link";
+import JsonLd from "@/components/site/JsonLd";
+import {GITHUB} from "@/components/site/SiteShell";
+import {PROJECTS_PATH, serverGet} from "@/components/stats/mc/api";
+import type {MinecraftProjects} from "@/components/stats/mc/types";
+import {SITE_URL} from "@/app/config";
 import SiteShell from "@/components/site/SiteShell";
 import PixelSprite from "@/components/site/PixelSprite";
 import {HERO} from "@/components/site/sprites";
@@ -9,9 +15,28 @@ import BotsSection from "@/components/home/BotsSection";
 
 export const revalidate = 600;
 
-export default function Home() {
+const TITLE = "Miraculixx – Minecraft mods, maps, data tools & Discord bots";
+const DESCRIPTION = "Julius aka Miraculixx builds Minecraft mods and maps like VeinMiner, MChallenge and Island of Time, free data tools like an Instant Gaming price tracker, and Discord bots.";
+
+export const metadata: Metadata = {
+    title: {absolute: TITLE},
+    description: DESCRIPTION,
+    alternates: {canonical: "/"},
+    openGraph: {type: "website", siteName: "Miraculixx", title: TITLE, description: DESCRIPTION, url: "/", locale: "en_GB"},
+};
+
+export default async function Home() {
+    const projects = await serverGet<MinecraftProjects>(PROJECTS_PATH);
+    const profiles = [GITHUB, projects?.modrinth?.url, projects?.curseforge?.url].filter(Boolean);
     return (
         <SiteShell>
+            <JsonLd data={{
+                "@context": "https://schema.org",
+                "@graph": [
+                    {"@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "Miraculixx", url: SITE_URL, publisher: {"@id": `${SITE_URL}/#person`}},
+                    {"@type": "Person", "@id": `${SITE_URL}/#person`, name: "Julius", alternateName: "Miraculixx", url: SITE_URL, sameAs: profiles},
+                ],
+            }}/>
             <section className="flex flex-col items-center gap-8 py-14 text-center sm:flex-row sm:text-left">
                 <PixelSprite sprite={HERO} scale={9} className="shrink-0"/>
                 <div>

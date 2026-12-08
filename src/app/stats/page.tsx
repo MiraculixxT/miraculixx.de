@@ -1,3 +1,4 @@
+import type {Metadata} from "next";
 import Link from "next/link";
 import type {CSSProperties} from "react";
 import SiteShell from "@/components/site/SiteShell";
@@ -9,6 +10,15 @@ const tools = [
     {href: "/stats/ig/giveaways", title: "Instant Gaming giveaways", text: "Current giveaways with codes that resolve on their own.", color: "#c6ff00"},
     {href: "/stats/mc", title: "Minecraft projects", text: "Modrinth downloads over time, Minecraft version usage and VeinMiner settings from live metrics.", color: "#1bd96a"},
 ];
+
+const DESCRIPTION = "Free data tools by Miraculixx: an Instant Gaming price tracker with daily price history and giveaways, plus Modrinth download and usage stats for Minecraft projects.";
+
+export const metadata: Metadata = {
+    title: "Stats & Tools",
+    description: DESCRIPTION,
+    alternates: {canonical: "/stats"},
+    openGraph: {type: "website", siteName: "Miraculixx", title: "Stats & Tools · Miraculixx", description: DESCRIPTION, url: "/stats", locale: "en_GB"},
+};
 
 export default function StatisticsHome() {
     return (

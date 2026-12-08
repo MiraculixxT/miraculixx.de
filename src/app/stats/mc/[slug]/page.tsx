@@ -7,6 +7,7 @@ import { mcMetadata } from "@/components/stats/mc/seo";
 import type { DownloadsResponse, MinecraftProjects } from "@/components/stats/mc/types";
 
 export const revalidate = 600;
+export const generateStaticParams = async () => [];
 
 type Props = { params: Promise<{ slug: string }> };
 

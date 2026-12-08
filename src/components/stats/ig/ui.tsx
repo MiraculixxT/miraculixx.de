@@ -9,14 +9,14 @@ export function formatMoney(value: number) {
   return `${value.toFixed(2)} €`;
 }
 
-export function localDay(value: string | number | Date) {
-  const date = new Date(value);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+// Snapshots are calendar days stored as UTC midnight, UTC also keeps server and browser output identical
+export function formatDate(value: string | number) {
+  return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
-export function formatDate(value: string | number) {
-  return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
+export const utcDay = (value: string) => new Date(value).toISOString().slice(0, 10);
+
+export const gameHref = (id: number, url: string) => `/stats/ig/games/${id}-${url}`;
 
 export function productLink(id: number, url: string) {
   return `https://www.instant-gaming.com/en/${id}-buy-${url}?igr=${IG_REF}`;
