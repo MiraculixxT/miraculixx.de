@@ -11,6 +11,18 @@ export default {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
+        show: {
+          bg: "#0f1030",
+          panel: "#1b1d4a",
+          raised: "#24275c",
+          high: "#33377a",
+          text: "#f4f2ff",
+          muted: "#b9b8e3",
+          gold: "#ffc83d",
+          coral: "#ff5a6e",
+          ocean: "#4d8bff",
+          green: "#2fd47f",
+        },
         site: {
           bg: "#0b0916",
           panel: "#151129",
@@ -64,6 +76,7 @@ export default {
       fontFamily: {
         barlow: ["var(--font-barlow)", "Arial", "sans-serif"],
         inter: ["var(--font-inter)", "Arial", "sans-serif"],
+        unbounded: ["var(--font-unbounded)", "Arial", "sans-serif"],
         pixel: ["var(--font-pixel)", "monospace"],
         silk: ["var(--font-silk)", "monospace"],
         body: ["var(--font-body)", "sans-serif"],

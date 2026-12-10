@@ -1,0 +1,66 @@
+.stage { position: fixed; inset: 0; overflow: hidden; background: #0f1030; pointer-events: none; z-index: 0 }
+.stage::before {
+  content: ""; position: absolute; inset: auto -20% -35% -20%; height: 75%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 200, 61, .28), rgba(255, 90, 110, .1) 40%, transparent 70%);
+  animation: stage-floor 9s ease-in-out infinite alternate;
+}
+.stage::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 120%, transparent 40%, rgba(15, 16, 48, .65) 100%);
+}
+.stage-beam {
+  position: absolute; bottom: -12vh; width: 34vw; min-width: 260px; height: 125vh; transform-origin: 50% 100%;
+  background: linear-gradient(to top, var(--beam), transparent 78%);
+  clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0);
+  filter: blur(26px); opacity: .32; mix-blend-mode: screen;
+  animation: stage-sway var(--speed) ease-in-out infinite alternate;
+}
+@keyframes stage-sway { from { transform: translateX(-50%) rotate(var(--from)) } to { transform: translateX(-50%) rotate(var(--to)) } }
+@keyframes stage-floor { from { opacity: .7; transform: scaleX(.92) } to { opacity: 1; transform: scaleX(1.05) } }
+@media (prefers-reduced-motion: reduce) { .stage-beam, .stage::before { animation: none } }
+
+.timer-ring { background: conic-gradient(#ffc83d calc(var(--p) * 1%), #33377a 0) }
+
+.boombox .bb-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.35) }
+.boombox-on .bb-cone { animation: bb-pulse .42s ease-in-out infinite alternate }
+.boombox-on .bb-bar { animation: bb-eq .5s ease-in-out infinite alternate }
+@keyframes bb-pulse { from { transform: scale(1) } to { transform: scale(1.09) } }
+@keyframes bb-eq { from { transform: scaleY(.3) } to { transform: scaleY(1) } }
+@media (prefers-reduced-motion: reduce) { .boombox-on .bb-cone, .boombox-on .bb-bar { animation: none } }
+
+/* Stage reactions */
+.stage-beam { transition: opacity .8s ease }
+.stage-fast .stage-beam { opacity: .5 }
+.stage-flash { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; animation: stage-flash .9s ease-out }
+.stage-flash.ok { background: radial-gradient(ellipse 80% 70% at 50% 110%, rgba(47, 212, 127, .65), transparent 70%) }
+.stage-flash.skip { background: radial-gradient(ellipse 80% 70% at 50% 110%, rgba(255, 90, 110, .6), transparent 70%) }
+@keyframes stage-flash { 0% { opacity: 0 } 18% { opacity: 1 } 100% { opacity: 0 } }
+.stage-beam::after { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(to top, var(--flash), transparent 78%) }
+.beams-ok { --flash: rgba(47, 212, 127, .95) }
+.beams-skip { --flash: rgba(255, 50, 75, .95) }
+.beams-ok .stage-beam::after, .beams-skip .stage-beam::after { animation: beam-flash .9s ease-out }
+@keyframes beam-flash { 15% { opacity: 1 } }
+
+/* Game element reactions */
+.fx-ok { animation: fx-glow-ok .75s ease-out }
+.fx-skip { animation: fx-glow-skip .75s ease-out }
+@keyframes fx-glow-ok { 25% { box-shadow: 0 0 0 3px rgba(47, 212, 127, .9), 0 0 42px 6px rgba(47, 212, 127, .5) } }
+@keyframes fx-glow-skip { 25% { box-shadow: 0 0 0 3px rgba(255, 90, 110, .9), 0 0 42px 6px rgba(255, 90, 110, .5) } }
+
+.fx-enter { animation: fx-enter .5s cubic-bezier(.2, .8, .2, 1) both }
+@keyframes fx-enter { from { opacity: 0; transform: translateY(14px) } }
+.fx-pop { animation: fx-pop .45s cubic-bezier(.3, 1.5, .5, 1) both }
+@keyframes fx-pop { from { opacity: 0; transform: scale(.88) } }
+.fx-bump { display: inline-block; animation: fx-bump .5s cubic-bezier(.3, 1.6, .5, 1) }
+@keyframes fx-bump { 40% { transform: scale(1.35) } }
+.fx-float { animation: fx-float 3.2s ease-in-out infinite alternate }
+@keyframes fx-float { to { transform: translateY(-10px) } }
+.fx-urgent { animation: fx-urgent 1s ease-in-out infinite }
+@keyframes fx-urgent { 50% { transform: scale(1.08); box-shadow: 0 0 26px rgba(255, 90, 110, .65) } }
+.fx-winner { animation: fx-winner 2.4s ease-in-out infinite alternate }
+@keyframes fx-winner { from { box-shadow: 0 0 0 rgba(255, 200, 61, 0) } to { box-shadow: 0 0 46px rgba(255, 200, 61, .45) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-ok, .fx-skip, .fx-enter, .fx-pop, .fx-bump, .fx-float, .fx-urgent, .fx-winner { animation: none }
+  .stage-flash, .stage-beam::after { display: none }
+}

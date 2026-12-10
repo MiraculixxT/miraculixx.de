@@ -1,0 +1,275 @@
+"use client";
+
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Button, Logo } from "../ui";
+import { useFxGlow } from "../fx";
+import { Avatar } from "./Avatar";
+import DrawBoard from "./DrawBoard";
+import { TEAMS, points, signed, type ClientMessage, type LobbyView, type Player, type Task, type Turn } from "./types";
+import type { DrawFeed } from "./useActivity";
+
+export type RoundProps = {
+  state: LobbyView;
+  avatars: Record<string, string>;
+  send: (m: ClientMessage) => void;
+  feed: DrawFeed;
+  now: () => number;
+};
+
+const TASK_LABEL: Record<Task, string> = { draw: "Zeichnen", explain: "Erklären" };
+
+function useSecondsLeft(endsAt: number | undefined, now: () => number) {
+  const [left, setLeft] = useState(0);
+  useEffect(() => {
+    if (!endsAt) return;
+    const tick = () => setLeft(Math.max(0, Math.ceil((endsAt - now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [endsAt, now]);
+  return endsAt ? left : null;
+}
+
+export function GameHeader({ state, now }: { state: LobbyView; now: () => number }) {
+  const left = useSecondsLeft(state.phase === "turn" ? state.turn?.endsAt : undefined, now);
+  const pct = left === null ? 0 : (left / state.settings.seconds) * 100;
+  const glow = useFxGlow();
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <Logo />
+      <div ref={glow} className="flex items-center rounded-full border border-white/10 bg-show-panel/90 p-1.5 backdrop-blur-sm">
+        <Score team={0} value={state.scores[0]} />
+        <div className={`timer-ring grid h-16 w-16 place-items-center rounded-full ${left !== null && left <= 10 && left > 0 ? "fx-urgent" : ""}`} style={{ "--p": pct } as CSSProperties}>
+          <div className={`grid h-[52px] w-[52px] place-items-center rounded-full bg-show-bg font-unbounded text-[15px] font-bold ${left !== null && left <= 10 ? "text-show-coral" : ""}`}>
+            {left === null ? "VS" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
+          </div>
+        </div>
+        <Score team={1} value={state.scores[1]} />
+      </div>
+      <span className="text-sm text-show-muted">{state.phase === "end" ? "Finale" : `Zug ${state.turnNumber} von ${state.totalTurns}`}</span>
+    </header>
+  );
+}
+
+function Score({ team, value }: { team: number; value: number }) {
+  const t = TEAMS[team];
+  const label = <span className="text-sm font-semibold" style={{ color: t.light }}>{t.name}</span>;
+  const score = <span key={value} className="fx-bump font-unbounded text-2xl font-extrabold" style={{ color: t.color }}>{value}</span>;
+  return <div className="flex items-center gap-3 px-4 md:px-5">{team === 0 ? <>{label}{score}</> : <>{score}{label}</>}</div>;
+}
+
+function context(state: LobbyView) {
+  const turn = state.turn!;
+  const active = state.players.find((p) => p.id === turn.player)!;
+  const me = state.players.find((p) => p.id === state.you)!;
+  return { turn, active, me, isActive: me.id === active.id, isHost: state.you === state.host, guessers: state.players.filter((p) => p.team === turn.team && p.id !== active.id) };
+}
+
+const Name = ({ player }: { player: Player }) => <b style={{ color: player.color }}>{player.name}</b>;
+
+export function ChooseView({ state, avatars, send }: RoundProps) {
+  const { active, isActive, isHost } = context(state);
+  const options = (["draw", "explain"] as Task[]).filter((t) => active[t] > 0);
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+      <div className="fx-float"><Avatar player={active} src={avatars[active.id]} size={112} /></div>
+      <p className="text-sm font-bold tracking-[0.2em]" style={{ color: TEAMS[state.turn!.team].light }}>TEAM {TEAMS[state.turn!.team].name.toUpperCase()}</p>
+      {isActive ? (
+        <>
+          <h1 className="font-unbounded text-3xl font-extrabold md:text-5xl">Du bist dran!</h1>
+          <p className="text-show-muted">{options.length > 1 ? "Welche Aufgabe spielst du jetzt?" : "Der Timer startet mit deinem Klick."}</p>
+          <div className="flex flex-wrap justify-center gap-4">
+            {options.map((t) => (
+              <button key={t} type="button" onClick={() => send({ t: "choose", task: t })} className="fx-pop w-56 rounded-3xl bg-show-gold px-6 py-6 text-show-bg transition hover:-translate-y-1 hover:shadow-[0_14px_40px_rgba(255,200,61,.35)] hover:brightness-110 active:scale-[.97]">
+                <span className="block font-unbounded text-xl font-extrabold">{TASK_LABEL[t]}</span>
+                <span className="mt-1 block text-sm font-semibold">noch {active[t]}× übrig</span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <h1 className="font-unbounded text-3xl font-extrabold md:text-5xl"><Name player={active} /> ist dran</h1>
+          <p className="text-show-muted">{active.online ? "Wählt gerade eine Aufgabe…" : "Ist gerade offline."}</p>
+        </>
+      )}
+      {isHost && !isActive && <Button variant="ghost" onClick={() => send({ t: "next" })}>Zug überspringen</Button>}
+    </div>
+  );
+}
+
+export function TurnView({ state, avatars, send, feed }: RoundProps) {
+  const { turn, active, me, isActive, guessers } = context(state);
+  const listenGlow = useFxGlow();
+  const verb = turn.task === "draw" ? "zeichnet" : "erklärt";
+  const watchers = TEAMS[1 - turn.team].name;
+  const info = (
+    <p className="text-[15px] text-show-muted">
+      <Name player={active} /> {verb} · {guessers.map((g, i) => <span key={g.id}>{i > 0 && ", "}<Name player={g} /></span>)} {guessers.length === 1 ? "rät" : "raten"} · Team {watchers} sieht das Wort
+    </p>
+  );
+  const actions = isActive && (
+    <div className="grid grid-cols-2 gap-3">
+      <Button onClick={() => send({ t: "result", ok: false })} className="rounded-2xl py-5 text-base font-bold">Skip <span className="text-[#ff8a9a]">−1</span></Button>
+      <Button variant="green" onClick={() => send({ t: "result", ok: true })} className="rounded-2xl py-5 text-base font-bold">Richtig +2</Button>
+    </div>
+  );
+
+  if (turn.task === "draw") {
+    return (
+      <div className="flex flex-1 flex-wrap gap-6">
+        <div className="flex min-w-0 flex-[999_1_620px] flex-col gap-3">
+          {info}
+          <DrawBoard feed={feed} editable={isActive} />
+        </div>
+        <aside className="flex flex-[1_1_280px] flex-col gap-4">
+          <WordCard turn={turn} me={me} isActive={isActive} />
+          {actions}
+          <Results turn={turn} />
+        </aside>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-1 flex-col items-center gap-6">
+      {info}
+      <div className="flex flex-wrap items-center justify-center gap-8">
+        {turn.word ? <TabuCard turn={turn} isActive={isActive} /> : (
+          <div ref={listenGlow} className="flex w-[420px] max-w-full flex-col items-center gap-5 rounded-[28px] border border-white/10 bg-show-panel/90 p-10 text-center backdrop-blur-sm">
+            <div className="fx-float"><Avatar player={active} src={avatars[active.id]} size={120} /></div>
+            <p className="font-unbounded text-2xl font-extrabold">Hör gut zu!</p>
+            <p className="text-show-muted">{active.name} erklärt dir einen Begriff, ohne die Tabu-Wörter zu sagen.</p>
+          </div>
+        )}
+        <div className="flex w-[280px] max-w-full flex-col gap-4">
+          {actions}
+          <Results turn={turn} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WordCard({ turn, me, isActive }: { turn: Turn; me: Player; isActive: boolean }) {
+  const glow = useFxGlow();
+  if (!turn.word) {
+    return (
+      <div ref={glow} className="rounded-3xl border border-white/10 bg-show-panel/90 p-6 text-center backdrop-blur-sm">
+        <div className="text-xs font-bold tracking-[0.15em] text-show-gold">{me.team === turn.team ? "RATE DEN BEGRIFF" : "ZUSCHAUEN"}</div>
+        <div className="mt-2 font-unbounded text-2xl font-extrabold">Was ist das?</div>
+      </div>
+    );
+  }
+  return (
+    <div ref={glow} className="rounded-3xl bg-show-gold p-6 text-center text-show-bg">
+      <div className="text-xs font-bold tracking-[0.15em]">{isActive ? "DEIN BEGRIFF" : "BEGRIFF · NUR GEGNER SEHEN IHN"}</div>
+      <div key={turn.word} className="fx-pop mt-2 break-words font-unbounded text-3xl font-extrabold">{turn.word}</div>
+    </div>
+  );
+}
+
+function TabuCard({ turn, isActive }: { turn: Turn; isActive: boolean }) {
+  const glow = useFxGlow();
+  return (
+    <div ref={glow} className="w-[420px] max-w-full overflow-hidden rounded-[28px] bg-white text-show-bg shadow-[0_24px_60px_rgba(0,0,0,.35)]">
+      <div className="px-6 py-7 text-center text-white" style={{ background: TEAMS[turn.team].color }}>
+        <div className="text-xs font-bold tracking-[0.2em] opacity-90">{isActive ? "ERKLÄRE" : "WIRD ERKLÄRT"}</div>
+        <div key={turn.word} className="fx-pop mt-1.5 break-words font-unbounded text-3xl font-extrabold">{turn.word}</div>
+      </div>
+      <div key={turn.word} className="fx-enter px-7 pb-6 pt-5">
+        <div className="mb-2 text-xs font-bold tracking-[0.2em] text-[#d61f45]">TABU</div>
+        {turn.tabu?.map((w) => <div key={w} className="border-t border-[#ececf6] py-2.5 text-xl font-semibold">{w}</div>)}
+      </div>
+    </div>
+  );
+}
+
+function Results({ turn }: { turn: Turn }) {
+  const sum = points(turn.results);
+  const glow = useFxGlow();
+  return (
+    <div ref={glow} className="rounded-3xl border border-white/10 bg-show-panel/90 px-5 py-4 backdrop-blur-sm">
+      <div className="flex justify-between">
+        <h2 className="font-unbounded text-sm font-bold">Dieser Zug</h2>
+        <span className={`font-unbounded text-sm ${sum >= 0 ? "text-show-green" : "text-[#ff8a9a]"}`}>{signed(sum)}</span>
+      </div>
+      {turn.results.length === 0 && <p className="pt-3 text-sm text-show-muted">Noch keine Begriffe</p>}
+      <ul>
+        {turn.results.map((r, i) => (
+          <li key={i} className="fx-pop flex justify-between border-t border-white/10 py-2 text-[15px] first:mt-2">
+            <span>{r.word}</span>
+            <span className={`font-bold ${r.ok ? "text-show-green" : "text-[#ff8a9a]"}`}>{r.ok ? "+2" : "−1"}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function ReviewView({ state, send }: RoundProps) {
+  const { turn, active, isHost } = context(state);
+  const sum = points(turn.results);
+  const team = TEAMS[turn.team];
+  return (
+    <div className="flex flex-1 flex-col items-center gap-6">
+      <div className="text-center">
+        <p className="text-sm font-bold tracking-[0.2em] text-show-gold">ZUG {state.turnNumber} · {active.name.toUpperCase()} · {TASK_LABEL[turn.task ?? "draw"].toUpperCase()}</p>
+        <h1 className="mt-2 font-unbounded text-3xl font-extrabold md:text-4xl">{signed(sum)} Punkte für <span style={{ color: team.color }}>{team.name}</span></h1>
+      </div>
+      <div className="w-full max-w-2xl rounded-3xl border border-white/10 bg-show-panel/90 px-5 py-2 backdrop-blur-sm">
+        {turn.results.length === 0 && <p className="py-5 text-center text-show-muted">Keine Begriffe in diesem Zug.</p>}
+        {turn.results.map((r, i) => (
+          <div key={i} className="fx-enter flex items-center gap-4 border-b border-white/10 py-3 last:border-b-0" style={{ animationDelay: `${i * 70}ms` }}>
+            <span className="flex-1 text-lg font-semibold">{r.word}</span>
+            <div className="flex rounded-xl bg-show-bg p-1">
+              <Toggle on={r.ok} disabled={!isHost} onClick={() => send({ t: "review", index: i, ok: true })} className="bg-show-green">Richtig +2</Toggle>
+              <Toggle on={!r.ok} disabled={!isHost} onClick={() => send({ t: "review", index: i, ok: false })} className="bg-show-coral">Skip −1</Toggle>
+            </div>
+          </div>
+        ))}
+        <p className="py-3 text-sm text-show-muted">{isHost ? "Fehler? Tausche Richtig und Skip, bevor es weitergeht." : "Der Host kann Fehler noch korrigieren."}</p>
+      </div>
+      {isHost ? (
+        <Button variant="gold" onClick={() => send({ t: "next" })} className="rounded-2xl px-12 py-4 font-unbounded text-lg">
+          {state.turnNumber >= state.totalTurns ? "Zum Finale" : "Nächster Zug"}
+        </Button>
+      ) : <p className="text-show-muted">Warte auf den Host…</p>}
+    </div>
+  );
+}
+
+function Toggle({ on, disabled, onClick, className, children }: { on: boolean; disabled: boolean; onClick: () => void; className: string; children: ReactNode }) {
+  return (
+    <button type="button" disabled={disabled} onClick={onClick} className={`rounded-lg px-3.5 py-2.5 text-sm font-bold transition disabled:cursor-default ${on ? `${className} text-show-bg` : "text-show-muted enabled:hover:text-show-text"}`}>
+      {children}
+    </button>
+  );
+}
+
+export function EndView({ state, avatars, send }: RoundProps) {
+  const [a, b] = state.scores;
+  const winner = a === b ? null : a > b ? 0 : 1;
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
+      <p className="text-sm font-bold tracking-[0.2em] text-show-gold">FINALE</p>
+      <h1 className="fx-pop font-unbounded text-4xl font-extrabold md:text-6xl">
+        {winner === null ? "Unentschieden!" : <>Team <span style={{ color: TEAMS[winner].color }}>{TEAMS[winner].name}</span> gewinnt!</>}
+      </h1>
+      <div className="flex flex-wrap justify-center gap-5">
+        {TEAMS.map((t, i) => (
+          <div key={t.name} className={`fx-enter flex flex-col items-center gap-4 rounded-3xl border bg-show-panel/90 px-8 py-6 backdrop-blur-sm ${winner === i ? "fx-winner border-show-gold" : "border-white/10"}`} style={{ animationDelay: `${300 + i * 150}ms` }}>
+            <span className="font-unbounded text-5xl font-extrabold" style={{ color: t.color }}>{state.scores[i]}</span>
+            <span className="font-semibold" style={{ color: t.light }}>Team {t.name}</span>
+            <div className="flex -space-x-2">
+              {state.players.filter((p) => p.team === i).map((p) => <Avatar key={p.id} player={p} src={avatars[p.id]} size={44} />)}
+            </div>
+          </div>
+        ))}
+      </div>
+      {state.you === state.host ? (
+        <Button variant="gold" onClick={() => send({ t: "reset" })} className="rounded-2xl px-10 py-4 font-unbounded text-base">Zurück in die Lobby</Button>
+      ) : <p className="text-show-muted">Der Host kann eine neue Runde starten.</p>}
+    </div>
+  );
+}
