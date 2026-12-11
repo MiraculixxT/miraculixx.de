@@ -60,7 +60,22 @@
 .fx-winner { animation: fx-winner 2.4s ease-in-out infinite alternate }
 @keyframes fx-winner { from { box-shadow: 0 0 0 rgba(255, 200, 61, 0) } to { box-shadow: 0 0 46px rgba(255, 200, 61, .45) } }
 
+/* Block Match reveal */
+.flip-card { perspective: 900px }
+.flip-inner { position: relative; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.4, .5, 1) }
+.flip-card.flipped .flip-inner { transform: rotateY(180deg) }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden }
+.flip-back { transform: rotateY(180deg) }
+.fx-wiggle { animation: fx-wiggle .5s ease-in-out infinite }
+@keyframes fx-wiggle { 25% { transform: rotate(-3deg) } 75% { transform: rotate(3deg) } }
+.fx-suspense { animation: fx-suspense .6s ease-in-out infinite alternate }
+@keyframes fx-suspense { from { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 200, 61, 0)) } to { transform: scale(1.07); filter: drop-shadow(0 0 24px rgba(255, 200, 61, .7)) } }
+.fx-shake { animation: fx-shake .5s ease-in-out }
+@keyframes fx-shake { 20%, 60% { transform: translateX(-10px) } 40%, 80% { transform: translateX(10px) } }
+.fx-count { animation: fx-count .6s cubic-bezier(.2, .8, .2, 1) both }
+@keyframes fx-count { from { opacity: 0; transform: scale(2.2) } 60% { opacity: 1 } to { transform: scale(1) } }
+
 @media (prefers-reduced-motion: reduce) {
-  .fx-ok, .fx-skip, .fx-enter, .fx-pop, .fx-bump, .fx-float, .fx-urgent, .fx-winner { animation: none }
+  .fx-ok, .fx-skip, .fx-enter, .fx-pop, .fx-bump, .fx-float, .fx-urgent, .fx-winner, .fx-wiggle, .fx-suspense, .fx-shake, .fx-count { animation: none }
   .stage-flash, .stage-beam::after { display: none }
 }

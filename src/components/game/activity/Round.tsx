@@ -18,7 +18,7 @@ export type RoundProps = {
 
 const TASK_LABEL: Record<Task, string> = { draw: "Zeichnen", explain: "Erklären" };
 
-function useSecondsLeft(endsAt: number | undefined, now: () => number) {
+export function useSecondsLeft(endsAt: number | undefined, now: () => number) {
   const [left, setLeft] = useState(0);
   useEffect(() => {
     if (!endsAt) return;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 
 export function Panel({ title, children, className = "" }: { title?: ReactNode; children: ReactNode; className?: string }) {
   return (
@@ -29,15 +29,19 @@ export function Button({ variant = "dark", className = "", ...props }: ButtonHTM
   );
 }
 
-export function Logo({ tag }: { tag?: string }) {
+export function Logo({ tag, name = "ACTIVITY" }: { tag?: string; name?: string }) {
   return (
     <Link href="/game" className="flex items-center gap-3">
-      <span className="font-unbounded text-2xl font-extrabold tracking-tight text-show-text">ACTIVITY</span>
+      <span className="font-unbounded text-2xl font-extrabold tracking-tight text-show-text">{name}</span>
       {tag && <span className="rounded-full bg-show-gold px-2.5 py-1 text-xs font-bold tracking-[0.15em] text-show-bg">{tag}</span>}
     </Link>
   );
 }
 
-export function Pill({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-bold tracking-wider ${className}`}>{children}</span>;
+export function Pill({ children, className = "", style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  return <span className={`rounded-full px-2.5 py-1 text-xs font-bold tracking-wider ${className}`} style={style}>{children}</span>;
+}
+
+export function Banner({ className, children }: { className: string; children: string }) {
+  return <div role="status" className={`fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-bold shadow-lg ${className}`}>{children}</div>;
 }

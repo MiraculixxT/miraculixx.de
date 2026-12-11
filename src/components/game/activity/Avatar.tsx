@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Player } from "./types";
 
-export function Avatar({ player, src, size = 48 }: { player: Player; src?: string; size?: number }) {
+export function Avatar({ player, src, size = 48 }: { player: Pick<Player, "name" | "color" | "online">; src?: string; size?: number }) {
   return (
     <span
       className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-white ${player.online ? "" : "opacity-40 grayscale"}`}

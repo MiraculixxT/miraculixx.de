@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Panel } from "../ui";
+import { Banner, Panel } from "../ui";
 import Lobby from "./Lobby";
 import { ChooseView, EndView, GameHeader, ReviewView, TurnView, type RoundProps } from "./Round";
 import Boombox from "./Boombox";
@@ -43,8 +43,4 @@ export default function ActivityGame({ code }: { code: string }) {
       )}
     </>
   );
-}
-
-function Banner({ className, children }: { className: string; children: string }) {
-  return <div role="status" className={`fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-bold shadow-lg ${className}`}>{children}</div>;
 }
