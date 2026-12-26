@@ -1,0 +1,149 @@
+.whoami { --wb: clamp(9px, min(1vw, 1.75vh), 24px); position: relative; overflow: clip; font-family: var(--font-nunito), sans-serif; color: #f7ead2 }
+.whoami :is(.wb-display, .font-unbounded) { font-family: var(--font-londrina), sans-serif; font-weight: 900; letter-spacing: .01em }
+.wb-hand { font-family: var(--font-caveat), cursive; font-weight: 400 }
+.wb-box { border: 1px solid rgba(168, 113, 63, .6); border-radius: 1.25rem; background: rgba(22, 15, 10, .85) }
+.wb-paper { border-radius: .3rem; background: #f6e6bf; color: #2b1d12; box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .5) }
+.wb-btn {
+  min-height: 3em; padding: .6em 1.4em; border: .13em solid #a8713f; border-radius: .7em; background: #3a2413; color: #ffe9c4;
+  font-weight: 800; white-space: nowrap; transition: filter .15s, transform .15s;
+}
+.wb-btn:hover:enabled { filter: brightness(1.15) }
+.wb-btn:active:enabled { transform: scale(.96) }
+.wb-btn:disabled { opacity: .5; cursor: not-allowed }
+.whoami :is(button, input, a):focus-visible { outline: 3px solid #ffe3a0; outline-offset: 2px }
+.wb-gold { border-color: #ffe3a0; background: #ffb43d; color: #2b1705 }
+.wb-red { border-color: #ff9c86; background: #8f1f16; color: #fff }
+.wb-dark-btn { border: 0; background: #7a3512; color: #fff }
+
+.wb-night { position: fixed; inset: 0; overflow: hidden; pointer-events: none; font-size: var(--wb); background: linear-gradient(#0c1526 50%, #1e1a12 50%) }
+.wb-night svg { position: absolute; left: 50%; top: 50%; width: 200em; height: 112em; max-width: none; margin: -56em 0 0 -100em }
+.wb-stars { opacity: .8; animation: wb-twinkle 4s ease-in-out infinite alternate }
+@keyframes wb-twinkle { from { opacity: .25 } to { opacity: .95 } }
+.wb-clouds { animation: wb-drift 80s ease-in-out infinite alternate }
+.wb-clouds-back { animation-duration: 120s; animation-direction: alternate-reverse }
+@keyframes wb-drift { from { transform: translateX(-190px) } to { transform: translateX(190px) } }
+.wb-shooting { opacity: 0; animation: wb-shooting 17s 4s linear infinite }
+@keyframes wb-shooting { 0% { opacity: 0; transform: rotate(14deg) } 1% { opacity: 1 } 6% { opacity: 0; transform: rotate(14deg) translateX(760px) } 100% { opacity: 0 } }
+
+/* The camp is laid out in em on the same 100 × 56 grid as the scenery */
+.wb-camp { position: fixed; inset: 0; margin: auto; width: 100em; height: 56em; font-size: var(--wb); font-weight: 600 }
+.wb-dark { position: fixed; inset: 0; background: #04060c; opacity: 0; transition: opacity 1s }
+.wb-grab .wb-dark { opacity: .55 }
+.wb-gone .wb-dark, .wb-out .wb-dark { opacity: .82 }
+.wb-logo { position: absolute; left: 1.2em; top: .6em; z-index: 4; font-size: 2.2em; line-height: 1; color: #ffd08a }
+.wb-logo small { display: block; margin-top: .3em; font-size: .55em; font-weight: 400; letter-spacing: .1em; color: #f7ead2 }
+
+.wb-fire { position: absolute; left: 44em; top: 25.5em; width: 12em; height: 14em; animation: wb-kindle 1.6s cubic-bezier(.3, 1.3, .5, 1) }
+@keyframes wb-kindle { from { opacity: 0 } }
+.wb-glow {
+  position: absolute; left: 50%; top: 50%; width: 116em; height: 66em; translate: -50% -50%; opacity: var(--fire); transition: opacity 1s;
+  background: radial-gradient(closest-side, rgba(255, 140, 50, .55), rgba(255, 110, 40, .2) 48%, transparent);
+}
+.wb-glow::after { content: ""; position: absolute; inset: 25%; background: radial-gradient(closest-side, rgba(255, 170, 70, .35), transparent); animation: wb-flicker 1.7s ease-in-out infinite alternate }
+@keyframes wb-flicker { from { opacity: .3 } 40% { opacity: .9 } 60% { opacity: .6 } to { opacity: 1 } }
+.wb-logs { position: absolute; left: -2em; bottom: -1em; width: 16em; height: 4em; overflow: visible; transition: filter 1s }
+:is(.wb-gone, .wb-out) .wb-logs { filter: brightness(.3) }
+.wb-flames { position: absolute; left: 0; bottom: .8em; width: 12em; height: 14em; overflow: visible; transform-origin: 50% 96%; transform: scale(var(--fire)); transition: transform 1s }
+.wb-flames g { transform-origin: 60px 134px; animation: wb-flame 1.1s ease-in-out infinite alternate }
+.wb-flames g:nth-child(2) { animation-duration: .8s }
+.wb-flames g:nth-child(3) { animation-duration: .6s }
+@keyframes wb-flame { from { transform: scale(1.04, .94) skewX(-3deg) } to { transform: scale(.95, 1.07) skewX(3deg) } }
+.wb-flames circle { animation: wb-spark 2.8s linear infinite }
+@keyframes wb-spark { to { transform: translate(14px, -90px); opacity: 0 } }
+.wb-smoke { position: absolute; left: 3em; bottom: 2em; width: 6em; height: 11em; opacity: 0; transition: opacity 1.5s }
+.wb-out .wb-smoke { opacity: .4 }
+.wb-smoke path { animation: wb-smoke 4s ease-out infinite }
+@keyframes wb-smoke { from { transform: translateY(18px); opacity: .1 } 40% { opacity: 1 } to { transform: translateY(-30px); opacity: 0 } }
+
+.wb-stick { position: absolute; z-index: 1; height: .42em; transform-origin: 0 50%; transition: filter 1s }
+.wb-stick::before { content: ""; position: absolute; inset: 0; border-radius: .3em; background: #8a5a30; animation: wb-poke .8s 1s cubic-bezier(.2, .9, .3, 1.1) backwards }
+.wb-stick i { position: absolute; left: -1.1em; top: -.85em; width: 2.5em; height: 2.1em; border-radius: .7em; background: linear-gradient(90deg, #b8702c, #f2d6a4 38%, #fff6e4); box-shadow: 0 0 1em rgba(255, 170, 80, .7); animation: wb-poke .8s 1s cubic-bezier(.2, .9, .3, 1.1) backwards }
+@keyframes wb-poke { from { transform: translateX(20em); opacity: 0 } }
+:is(.wb-gone, .wb-out) .wb-stick { filter: brightness(.25) }
+
+.wb-seat { position: absolute; z-index: 2; left: calc(var(--x) * 1%); top: calc(var(--y) / 56 * 100%); width: 14em; height: 9.4em; translate: -50% -50%; font-size: calc(var(--s) * 1em) }
+.wb-body { position: absolute; inset: 0; transition: transform .55s cubic-bezier(.7, 0, 1, .6), opacity .55s, filter .8s }
+.wb-write .wb-me { visibility: hidden }
+.wb-offline .wb-cam { filter: grayscale(1) brightness(.6) }
+.wb-grab .wb-body { filter: brightness(.4) }
+:is(.wb-gone, .wb-out) .wb-body { filter: brightness(.28) }
+.wb-grab .wb-eaten .wb-body { filter: none; animation: wb-shake .14s linear infinite alternate }
+:is(.wb-gone, .wb-out) .wb-eaten .wb-body { transform: translate(calc(var(--dx) * 14em), calc(var(--dy) * 14em)) scale(var(--away)); opacity: 0 }
+@keyframes wb-shake { from { transform: translate(-.15em, .1em) } to { transform: translate(.2em, -.1em) } }
+.wb-cam {
+  position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; border: .2em solid #8a5a30; border-radius: 1.1em; background: #14100e;
+  box-shadow: 0 .5em 1.4em rgba(0, 0, 0, .5); transition: border-color .3s, box-shadow .3s;
+}
+.wb-active .wb-cam { border-color: #ffcf6b; box-shadow: 0 0 0 .15em #ffcf6b, 0 0 2.6em rgba(255, 180, 70, .8) }
+.wb-blur { position: absolute; inset: -1em; background-size: cover; background-position: center; filter: blur(.9em) brightness(.55) sepia(.25) }
+.wb-cam img { position: relative; width: 6em; height: 6em; margin-top: .6em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .15em rgba(255, 233, 196, .3) }
+.wb-tag { position: absolute; right: .5em; bottom: .6em; padding: .1em .65em; border-radius: 1em; font-size: .9em; font-weight: 800; background: #2b2018; color: #ffe9c4 }
+.wb-tag-ok { background: #d8f0b8; color: #23190c }
+.wb-tag-turn { background: #ffb43d; color: #23190c }
+.wb-log {
+  position: absolute; left: -1em; right: -1em; bottom: -2.3em; height: 2.7em; padding: .3em 1.2em 0; border-radius: 1.3em; display: flex; align-items: center; justify-content: center; gap: .5em;
+  background: linear-gradient(#80502b, #4b2c16); box-shadow: 0 .5em 1em rgba(0, 0, 0, .55); font-family: var(--font-londrina), sans-serif; font-weight: 400;
+}
+.wb-log span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.4em; color: #ffe9c4 }
+.wb-log small { flex: none; font-size: 1em; color: #ffd08a }
+.wb-label { position: absolute; z-index: 1; left: -.5em; right: -.5em; bottom: calc(100% - 2em); display: flex; justify-content: center }
+.wb-label span {
+  max-width: 100%; padding: .25em .75em .3em; border-radius: .15em; background: #f6e6bf; color: #2b1d12; font-size: 1.75em; line-height: 1.05; text-align: center; text-wrap: balance; overflow-wrap: anywhere;
+  box-shadow: 0 .2em .5em rgba(0, 0, 0, .45); animation: wb-slap .45s cubic-bezier(.3, 1.5, .5, 1);
+}
+.wb-label .wb-medium { font-size: 1.45em }
+.wb-label .wb-small { font-size: 1.2em }
+@keyframes wb-slap { from { opacity: 0; transform: translateY(-3em) scale(2.3) rotate(14deg) } }
+.wb-claws { position: absolute; z-index: 2; left: -2em; top: 0; width: 18em; height: 9.4em; max-width: none; animation: wb-claws .5s ease-out }
+@keyframes wb-claws { from { opacity: 0; transform: scale(1.4) } }
+.wb-eyes { position: absolute; left: 50%; bottom: calc(100% + 3.2em); width: 9em; height: 3em; margin-left: -4.5em; animation: wb-blink 3.4s infinite; transition: translate 1.4s }
+.wb-gone .wb-eyes { opacity: 0 }
+.wb-out .wb-eyes { translate: 0 6em }
+.wb-out .wb-me .wb-eyes { translate: 0 9em }
+@keyframes wb-blink { 0%, 90%, 100% { transform: scaleY(1) } 94% { transform: scaleY(.05) } }
+
+.wb-info { position: absolute; z-index: 3; left: max(9em, 116px); bottom: 2em; width: 27em }
+.wb-info h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 2.2em; line-height: 1.15; color: #ffd08a }
+.wb-info p { margin-top: .2em; font-size: 1.05em; line-height: 1.4 }
+.wb-actions { position: absolute; z-index: 3; right: 2.6em; bottom: 2.4em; display: flex; gap: .9em; font-size: 1.1em }
+.wb-over { position: absolute; z-index: 3; left: 50%; top: 19.5em; width: 40em; margin-left: -20em; text-align: center }
+.wb-over h1 { font-size: 3.8em; line-height: 1.05; overflow-wrap: anywhere }
+.wb-over p { margin-top: .6em; font-size: 1.25em }
+.wb-over b { font-size: 1.4em; color: #ffd08a }
+.wb-note { position: absolute; z-index: 3; left: 50%; bottom: 1.4em; width: 40em; margin-left: -20em; padding: 1.1em 1.6em 1.4em; rotate: -.8deg }
+.wb-paper header { display: flex; align-items: center; gap: .8em }
+.wb-paper header img { width: 3em; height: 3em; border-radius: 50% }
+.wb-paper header h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 2.1em; line-height: 1.2 }
+.wb-paper header span { font-size: 2.1em; color: #9c2f12 }
+.wb-note p { margin-top: .8em; font-size: 1.15em }
+.wb-note form { display: flex; flex-wrap: wrap; gap: .5em .8em; margin-top: .5em }
+.wb-note label { flex-basis: 100%; font-size: 1.05em }
+.wb-note input { flex: 1; min-width: 0; height: 2em; padding: 0 .5em; border: 1px solid #8a6a3e; border-radius: .3em; background: #fffaf0; color: #2b1d12; font-size: 1.6em }
+.wb-note input::placeholder { color: #857150 }
+.whoami .wb-note input:focus-visible { outline-color: #9c2f12 }
+
+@media (max-width: 899px) {
+  .whoami { --wb: 14px }
+  .wb-camp { position: relative; inset: auto; margin: 0; display: flex; flex-direction: column; flex: 1; gap: 1.2em; width: 100%; height: auto; padding: 1em .8em .8em }
+  .wb-logo, .wb-over { position: relative; inset: auto; width: auto; margin: 0 }
+  .wb-logo { font-size: 1.8em }
+  .wb-seats { order: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: 4em 1.6em; padding: 4.2em .6em 1em }
+  .wb-eyes { bottom: calc(100% + 1.8em) }
+  .wb-seat { position: relative; inset: auto; width: 100%; max-width: 14em; height: 8.4em; margin: 0 auto; translate: none; font-size: .88em }
+  .wb-log { left: -.4em; right: -.4em }
+  .wb-write .wb-me { display: none }
+  .wb-stick { display: none }
+  .wb-claws { left: -1em; width: calc(100% + 2em) }
+  .wb-fire { order: 3; position: relative; left: auto; top: auto; flex: none; margin: 1em auto; font-size: .7em }
+  .wb-over { order: 1 }
+  .wb-over h1 { font-size: 2.8em }
+  .wb-info { order: 1; position: relative; inset: auto; width: auto; text-align: center }
+  .wb-actions { order: 4; position: sticky; right: auto; bottom: .6em; margin-top: auto }
+  .wb-actions .wb-btn { flex: 1 }
+  .wb-note { order: 1; position: relative; left: auto; bottom: auto; width: 100%; margin: 0 }
+  .wb-note input { flex-basis: 100% }
+  .wb-note .wb-btn { flex: 1 }
+  /* The music box would cover the sticky buttons */
+  .whoami div:has(> .boombox) { position: absolute; inset: .6rem .6rem auto auto; z-index: 4 }
+}
+@media (prefers-reduced-motion: reduce) { .wb-night *, .wb-camp *, .wb-camp *::before, .wb-camp *::after { animation: none !important; transition: none !important } }

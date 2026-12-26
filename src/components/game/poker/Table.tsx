@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useSecondsLeft } from "../activity/Round";
 import Controls from "./Controls";
 import ResultDialog from "./Result";
+import { ANSWER_AT } from "./usePokerSounds";
 import { ACTIONS, distance, fmt, fmtAnswer, me, playerOf, withUnit, type LobbyView, type Player, type Send } from "./types";
 
 type Slot = { x: number; y: number; side: "left" | "right" | "top" };
@@ -23,7 +24,21 @@ export function Chip({ color, children, className = "", style }: { color: string
   return <span aria-hidden className={`pk-chip ${className}`} style={{ "--c": color, ...style } as CSSProperties}>{children}</span>;
 }
 
-export default function Table({ state, send, now }: { state: LobbyView; send: Send; now: () => number }) {
+/** Holds the correct answer back until the drum roll is almost over, the result shows it right away */
+function useHeldAnswer(state: LobbyView): LobbyView {
+  const { round, question } = state;
+  const [shownRound, setShownRound] = useState(0);
+  const holding = state.phase === "bet" && state.stage === 3 && shownRound !== round;
+  useEffect(() => {
+    if (!holding) return;
+    const id = setTimeout(() => setShownRound(round), ANSWER_AT);
+    return () => clearTimeout(id);
+  }, [holding, round]);
+  return holding && question ? { ...state, question: { ...question, answer: undefined } } : state;
+}
+
+export default function Table({ state: live, send, now }: { state: LobbyView; send: Send; now: () => number }) {
+  const state = useHeldAnswer(live);
   const left = useSecondsLeft(state.endsAt, now);
   const [closedRound, setClosedRound] = useState(0);
   const mine = state.players.findIndex((p) => p.id === state.you);
