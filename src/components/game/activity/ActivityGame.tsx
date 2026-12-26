@@ -5,11 +5,12 @@ import { Banner, Panel } from "../ui";
 import Lobby from "./Lobby";
 import { ChooseView, EndView, GameHeader, ReviewView, TurnView, type RoundProps } from "./Round";
 import Boombox from "./Boombox";
+import { Cameras } from "../camera/Cameras";
 import { useActivity } from "./useActivity";
 import { useGameSounds } from "./useGameSounds";
 
 export default function ActivityGame({ code }: { code: string }) {
-  const { state, avatars, connection, notice, send, feed, now } = useActivity(code);
+  const { state, avatars, connection, notice, send, feed, now, cameras } = useActivity(code);
   useGameSounds(state, now);
 
   if (connection.kind === "closed") {
@@ -26,7 +27,7 @@ export default function ActivityGame({ code }: { code: string }) {
 
   const props: RoundProps = { state, avatars, send, feed, now };
   return (
-    <>
+    <Cameras link={cameras} you={state.you} players={state.players}>
       {connection.kind === "reconnecting" && <Banner className="bg-show-coral text-show-bg">Verbindung verloren, verbinde neu…</Banner>}
       {notice && <Banner className="bg-show-gold text-show-bg">{notice}</Banner>}
       <Boombox />
@@ -41,6 +42,6 @@ export default function ActivityGame({ code }: { code: string }) {
           </div>
         </main>
       )}
-    </>
+    </Cameras>
   );
 }

@@ -1,20 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Logo, Pill } from "../ui";
-import { Avatar, AvatarEditor } from "./Avatar";
+import { Button, Logo } from "../ui";
+import { AvatarEditor } from "./Avatar";
+import { Plate } from "./Plate";
 import { TEAMS, type ClientMessage, type LobbyView, type Settings } from "./types";
 
 const RULES: { key: keyof Settings; label: string; min: number; max: number; step: number; unit?: string }[] = [
   { key: "draw", label: "Zeichnen", min: 0, max: 5, step: 1 },
   { key: "explain", label: "Erklären", min: 0, max: 5, step: 1 },
+  { key: "mime", label: "Pantomime", min: 0, max: 5, step: 1 },
   { key: "seconds", label: "Zeit pro Zug", min: 30, max: 180, step: 15, unit: "s" },
 ];
+
+const perPlayerTasks = (s: Settings) => s.draw + s.explain + s.mime;
 
 /** Same checks as ActivityLobby.startProblem on the server */
 function startProblem(state: LobbyView) {
   const online = state.players.filter((p) => p.online);
-  if (state.settings.draw + state.settings.explain < 1) return "Wähle mindestens eine Aufgabe";
+  if (perPlayerTasks(state.settings) < 1) return "Wähle mindestens eine Aufgabe";
   if (online.length < 4) return `Noch ${4 - online.length} Spieler fehlen`;
   if ([0, 1].some((t) => online.filter((p) => p.team === t).length < 2)) return "Jedes Team braucht mindestens 2 Spieler";
   return null;
@@ -25,7 +29,7 @@ export default function Lobby({ state, avatars, send }: { state: LobbyView; avat
   const isHost = state.you === state.host;
   const problem = startProblem(state);
   const [copied, setCopied] = useState(false);
-  const perPlayer = state.settings.draw + state.settings.explain;
+  const perPlayer = perPlayerTasks(state.settings);
 
   const copy = async () => {
     await navigator.clipboard.writeText(`${window.location.origin}/game/activity/${state.code}`);
@@ -62,14 +66,9 @@ export default function Lobby({ state, avatars, send }: { state: LobbyView; avat
                   {me.team !== t && <Button variant="ghost" className="rounded-full py-2" onClick={() => send({ t: "team", team: t })}>Beitreten</Button>}
                 </div>
                 {members.length === 0 && <p className="rounded-2xl border border-dashed border-white/15 p-4 text-sm text-show-muted">Noch niemand hier</p>}
-                {members.map((p) => (
-                  <div key={p.id} className="fx-pop flex items-center gap-4 rounded-2xl bg-show-raised px-4 py-2.5 transition-colors hover:bg-show-high">
-                    <Avatar player={p} src={avatars[p.id]} size={48} />
-                    <span className="flex-1 truncate text-lg font-semibold">{p.name}{p.id === state.you && <span className="ml-2 text-sm font-normal text-show-muted">(du)</span>}</span>
-                    {!p.online && <span className="text-xs text-show-muted">offline</span>}
-                    {p.id === state.host && <Pill className="bg-show-gold text-show-bg">HOST</Pill>}
-                  </div>
-                ))}
+                <div className="flex flex-wrap justify-center gap-x-4 gap-y-6 pb-3">
+                  {members.map((p) => <div key={p.id} className="fx-pop"><Plate player={p} drawing={avatars[p.id]} size={13} tag={p.id === state.host ? "Host" : undefined} you={p.id === state.you} /></div>)}
+                </div>
               </div>
             </div>
           );
@@ -82,7 +81,7 @@ export default function Lobby({ state, avatars, send }: { state: LobbyView; avat
         </div>
         <div className="flex flex-col gap-4 rounded-3xl border border-white/10 bg-show-panel/90 p-5 backdrop-blur-sm">
           <h2 className="font-unbounded text-base font-bold">Spielregeln {!isHost && <span className="font-inter text-sm font-medium text-show-muted">· stellt der Host ein</span>}</h2>
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5">
             {RULES.map((r) => (
               <div key={r.key} className="flex flex-col gap-1.5 rounded-2xl bg-show-raised px-3 py-2.5">
                 <span className="text-[13px] text-show-muted">{r.label}</span>

@@ -28,6 +28,22 @@
 @keyframes bb-eq { from { transform: scaleY(.3) } to { transform: scaleY(1) } }
 @media (prefers-reduced-motion: reduce) { .boombox-on .bb-cone, .boombox-on .bb-bar { animation: none } }
 
+/* Activity player box, a running camera makes it a bit larger */
+.plate {
+  position: relative; flex: none; width: 15em; height: 8.6em; font-size: var(--size); border: .15em solid var(--c); border-radius: 1.1em;
+  box-shadow: 0 .5em 1.4em rgba(0, 0, 0, .4); transition: font-size .3s;
+}
+.plate:has(video) { font-size: calc(var(--size) * 1.15) }
+.plate-cam { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: .95em; background: #14163c }
+.plate-blur { position: absolute; inset: -1em; background-size: cover; background-position: center; filter: blur(.9em) brightness(.5) }
+.plate-cam img { position: relative; width: 5.4em; height: 5.4em; margin-bottom: .6em; border-radius: 50%; background: #fff; object-fit: cover; box-shadow: 0 0 0 .15em rgba(255, 255, 255, .25) }
+.plate-off .plate-cam { filter: grayscale(1) brightness(.6) }
+.plate-name, .plate-tag { position: absolute; border-radius: 2em; font-weight: 700; white-space: nowrap }
+.plate-name { left: 50%; bottom: -.8em; max-width: 94%; padding: .2em .8em; translate: -50%; overflow: hidden; text-overflow: ellipsis; border: 1px solid var(--c); background: #0f1030; color: #f4f2ff }
+.plate-name small { font-weight: 400; color: #b9b8e3 }
+.plate-tag { left: .7em; top: .7em; padding: .15em .7em; font-size: .75em; background: #ffc83d; color: #0f1030 }
+.plate-off .plate-tag { background: #33377a; color: #f4f2ff }
+
 /* Stage reactions */
 .stage-beam { transition: opacity .8s ease }
 .stage-fast .stage-beam { opacity: .5 }

@@ -61,7 +61,8 @@
 @keyframes wb-poke { from { transform: translateX(20em); opacity: 0 } }
 :is(.wb-gone, .wb-out) .wb-stick { filter: brightness(.25) }
 
-.wb-seat { position: absolute; z-index: 2; left: calc(var(--x) * 1%); top: calc(var(--y) / 56 * 100%); width: 14em; height: 9.4em; translate: -50% -50%; font-size: calc(var(--s) * 1em) }
+.wb-seat { position: absolute; z-index: 2; left: calc(var(--x) * 1%); top: calc(var(--y) / 56 * 100%); width: 14em; height: 9.4em; translate: -50% -50%; font-size: calc(var(--s) * 1em); transition: scale .3s }
+@media (min-width: 900px) { .wb-seat:has(video) { scale: 1.1 } }
 .wb-body { position: absolute; inset: 0; transition: transform .55s cubic-bezier(.7, 0, 1, .6), opacity .55s, filter .8s }
 .wb-write .wb-me { visibility: hidden }
 .wb-offline .wb-cam { filter: grayscale(1) brightness(.6) }

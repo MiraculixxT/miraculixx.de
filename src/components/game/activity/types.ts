@@ -1,9 +1,10 @@
 // Mirrors ActivityProtocol.kt in miraculixx-api. Null fields are omitted on the wire
-export type Task = "draw" | "explain";
+export type Task = "draw" | "explain" | "mime";
 export type Phase = "lobby" | "choose" | "turn" | "review" | "end";
 
-export type Settings = { draw: number; explain: number; seconds: number };
-export type Player = { id: string; name: string; color: string; team?: number; online: boolean; draw: number; explain: number };
+export type Settings = { draw: number; explain: number; mime: number; seconds: number };
+/** avatar = Discord picture, drawn ones come as their own message */
+export type Player = { id: string; name: string; avatar: string; color: string; team?: number; online: boolean; draw: number; explain: number; mime: number };
 export type WordResult = { word: string; ok: boolean };
 export type Turn = { player: string; team: number; task?: Task; endsAt?: number; word?: string; tabu?: string[]; results: WordResult[] };
 

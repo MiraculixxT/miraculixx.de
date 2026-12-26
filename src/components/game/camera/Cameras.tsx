@@ -5,7 +5,9 @@ import { Banner } from "../ui";
 import type { CameraLink } from "../useGameSocket";
 import { CameraMesh } from "./mesh";
 
-const Context = createContext<{ you: string; streams: Record<string, MediaStream> }>({ you: "", streams: {} });
+type CameraState = { you: string; streams: Record<string, MediaStream>; on: boolean; starting: boolean; start: () => Promise<boolean> };
+const Context = createContext<CameraState>({ you: "", streams: {}, on: false, starting: false, start: async () => false });
+export const useCameras = () => useContext(Context);
 
 const PROBLEMS: Record<string, string> = {
   NotAllowedError: "Kein Kamerazugriff, erlaube ihn im Browser und im System",
@@ -39,24 +41,27 @@ export function Cameras({ link, you, players, children }: { link: CameraLink; yo
     return () => clearTimeout(id);
   }, [problem]);
 
-  const toggle = async () => {
-    if (on) return mesh.stop();
+  /** False when the camera is missing or blocked, the player is told why */
+  const start = async () => {
     setStarting(true);
     try {
       await mesh.start();
+      return true;
     } catch (e) {
       setProblem(PROBLEMS[(e as Error).name] ?? "Die Kamera lässt sich nicht starten");
+      return false;
+    } finally {
+      setStarting(false);
     }
-    setStarting(false);
   };
 
   return (
-    <Context.Provider value={{ you, streams }}>
+    <Context.Provider value={{ you, streams, on, starting, start }}>
       {children}
       {problem && <Banner className="bg-show-coral text-show-bg">{problem}</Banner>}
       <button
         type="button"
-        onClick={toggle}
+        onClick={() => (on ? mesh.stop() : start())}
         disabled={starting}
         aria-pressed={on}
         aria-label="Kamera"
@@ -71,8 +76,8 @@ export function Cameras({ link, you, players, children }: { link: CameraLink; yo
   );
 }
 
-/** Fills the box with the player's camera, without one it shows the children (avatar) */
-export function Cam({ id, children }: { id: string; children: ReactNode }) {
+/** Fills the box with the player's camera, without one it shows the children (avatar). [contain] never crops the picture */
+export function Cam({ id, contain, children }: { id: string; contain?: boolean; children: ReactNode }) {
   const { you, streams } = useContext(Context);
   const stream = streams[id];
   if (!stream) return children;
@@ -82,7 +87,7 @@ export function Cam({ id, children }: { id: string; children: ReactNode }) {
       autoPlay
       muted
       playsInline
-      className={`absolute inset-0 h-full w-full object-cover ${id === you ? "-scale-x-100" : ""}`}
+      className={`absolute inset-0 h-full w-full ${contain ? "object-contain" : "object-cover"} ${id === you ? "-scale-x-100" : ""}`}
     />
   );
 }

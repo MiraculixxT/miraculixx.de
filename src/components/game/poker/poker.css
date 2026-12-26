@@ -53,8 +53,9 @@
 
 .pk-seat {
   position: absolute; z-index: 1; width: 15.5em; height: 8em; translate: -50% -50%;
-  border: .13em solid #a8873c; border-radius: 1.1em; box-shadow: 0 .5em 1.4em rgba(0, 0, 0, .5); transition: border-color .3s, box-shadow .3s;
+  border: .13em solid #a8873c; border-radius: 1.1em; box-shadow: 0 .5em 1.4em rgba(0, 0, 0, .5); transition: border-color .3s, box-shadow .3s, scale .3s;
 }
+@media (min-width: 900px) { .pk-seat:has(video) { scale: 1.1 } }
 .pk-cam { position: absolute; inset: 0; overflow: hidden; border-radius: 1em; background: #0a1c16; display: grid; place-items: center }
 .pk-blur { position: absolute; inset: -1em; background-size: cover; background-position: center; filter: blur(.9em) brightness(.5) }
 .pk-cam img { position: relative; width: 5em; height: 5em; margin-bottom: .4em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .15em rgba(255, 255, 255, .25) }

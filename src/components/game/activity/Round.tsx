@@ -3,8 +3,10 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, Logo } from "../ui";
 import { useFxGlow } from "../fx";
-import { Avatar } from "./Avatar";
+import { useCameras } from "../camera/Cameras";
 import DrawBoard from "./DrawBoard";
+import MimeStage from "./MimeStage";
+import { Plate } from "./Plate";
 import { TEAMS, points, signed, type ClientMessage, type LobbyView, type Player, type Task, type Turn } from "./types";
 import type { DrawFeed } from "./useActivity";
 
@@ -16,7 +18,8 @@ export type RoundProps = {
   now: () => number;
 };
 
-const TASK_LABEL: Record<Task, string> = { draw: "Zeichnen", explain: "Erklären" };
+const TASK_LABEL: Record<Task, string> = { draw: "Zeichnen", explain: "Erklären", mime: "Pantomime" };
+const VERB: Record<Task, string> = { draw: "zeichnet", explain: "erklärt", mime: "spielt Pantomime" };
 
 export function useSecondsLeft(endsAt: number | undefined, now: () => number) {
   const [left, setLeft] = useState(0);
@@ -69,10 +72,20 @@ const Name = ({ player }: { player: Player }) => <b style={{ color: player.color
 
 export function ChooseView({ state, avatars, send }: RoundProps) {
   const { active, isActive, isHost } = context(state);
-  const options = (["draw", "explain"] as Task[]).filter((t) => active[t] > 0);
+  const options = (Object.keys(TASK_LABEL) as Task[]).filter((t) => active[t] > 0);
+  const camera = useCameras();
+  const [noCamera, setNoCamera] = useState(false);
+
+  // Pantomime first turns the camera on, the timer starts with the next click. Without a working one it can still be played
+  const choose = async (task: Task) => {
+    if (task !== "mime" || camera.on || noCamera) return send({ t: "choose", task });
+    if (!(await camera.start())) setNoCamera(true);
+  };
+  const hint = (task: Task) => (task !== "mime" || camera.on ? `noch ${active[task]}× übrig` : noCamera ? "ohne Kamera spielen" : "erst Kamera einschalten");
+
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
-      <div className="fx-float"><Avatar player={active} src={avatars[active.id]} size={112} /></div>
+      <div className="fx-float mb-3"><Plate player={active} drawing={avatars[active.id]} size={20} /></div>
       <p className="text-sm font-bold tracking-[0.2em]" style={{ color: TEAMS[state.turn!.team].light }}>TEAM {TEAMS[state.turn!.team].name.toUpperCase()}</p>
       {isActive ? (
         <>
@@ -80,9 +93,9 @@ export function ChooseView({ state, avatars, send }: RoundProps) {
           <p className="text-show-muted">{options.length > 1 ? "Welche Aufgabe spielst du jetzt?" : "Der Timer startet mit deinem Klick."}</p>
           <div className="flex flex-wrap justify-center gap-4">
             {options.map((t) => (
-              <button key={t} type="button" onClick={() => send({ t: "choose", task: t })} className="fx-pop w-56 rounded-3xl bg-show-gold px-6 py-6 text-show-bg transition hover:-translate-y-1 hover:shadow-[0_14px_40px_rgba(255,200,61,.35)] hover:brightness-110 active:scale-[.97]">
+              <button key={t} type="button" disabled={camera.starting} onClick={() => choose(t)} className="fx-pop w-56 rounded-3xl bg-show-gold px-6 py-6 text-show-bg transition hover:-translate-y-1 hover:shadow-[0_14px_40px_rgba(255,200,61,.35)] hover:brightness-110 active:scale-[.97]">
                 <span className="block font-unbounded text-xl font-extrabold">{TASK_LABEL[t]}</span>
-                <span className="mt-1 block text-sm font-semibold">noch {active[t]}× übrig</span>
+                <span className="mt-1 block text-sm font-semibold">{hint(t)}</span>
               </button>
             ))}
           </div>
@@ -101,11 +114,10 @@ export function ChooseView({ state, avatars, send }: RoundProps) {
 export function TurnView({ state, avatars, send, feed }: RoundProps) {
   const { turn, active, me, isActive, guessers } = context(state);
   const listenGlow = useFxGlow();
-  const verb = turn.task === "draw" ? "zeichnet" : "erklärt";
   const watchers = TEAMS[1 - turn.team].name;
   const info = (
     <p className="text-[15px] text-show-muted">
-      <Name player={active} /> {verb} · {guessers.map((g, i) => <span key={g.id}>{i > 0 && ", "}<Name player={g} /></span>)} {guessers.length === 1 ? "rät" : "raten"} · Team {watchers} sieht das Wort
+      <Name player={active} /> {VERB[turn.task!]} · {guessers.map((g, i) => <span key={g.id}>{i > 0 && ", "}<Name player={g} /></span>)} {guessers.length === 1 ? "rät" : "raten"} · Team {watchers} sieht das Wort
     </p>
   );
   const actions = isActive && (
@@ -115,12 +127,12 @@ export function TurnView({ state, avatars, send, feed }: RoundProps) {
     </div>
   );
 
-  if (turn.task === "draw") {
+  if (turn.task !== "explain") {
     return (
       <div className="flex flex-1 flex-wrap gap-6">
         <div className="flex min-w-0 flex-[999_1_620px] flex-col gap-3">
           {info}
-          <DrawBoard feed={feed} editable={isActive} />
+          {turn.task === "draw" ? <DrawBoard feed={feed} editable={isActive} /> : <MimeStage player={active} drawing={avatars[active.id]} isActive={isActive} />}
         </div>
         <aside className="flex flex-[1_1_280px] flex-col gap-4">
           <WordCard turn={turn} me={me} isActive={isActive} />
@@ -136,8 +148,8 @@ export function TurnView({ state, avatars, send, feed }: RoundProps) {
       {info}
       <div className="flex flex-wrap items-center justify-center gap-8">
         {turn.word ? <TabuCard turn={turn} isActive={isActive} /> : (
-          <div ref={listenGlow} className="flex w-[420px] max-w-full flex-col items-center gap-5 rounded-[28px] border border-white/10 bg-show-panel/90 p-10 text-center backdrop-blur-sm">
-            <div className="fx-float"><Avatar player={active} src={avatars[active.id]} size={120} /></div>
+          <div ref={listenGlow} className="flex w-[420px] max-w-full flex-col items-center gap-5 rounded-[28px] border border-white/10 bg-show-panel/90 p-6 text-center backdrop-blur-sm">
+            <div className="fx-float mb-2"><Plate player={active} drawing={avatars[active.id]} size={20} /></div>
             <p className="font-unbounded text-2xl font-extrabold">Hör gut zu!</p>
             <p className="text-show-muted">{active.name} erklärt dir einen Begriff, ohne die Tabu-Wörter zu sagen.</p>
           </div>
@@ -261,8 +273,8 @@ export function EndView({ state, avatars, send }: RoundProps) {
           <div key={t.name} className={`fx-enter flex flex-col items-center gap-4 rounded-3xl border bg-show-panel/90 px-8 py-6 backdrop-blur-sm ${winner === i ? "fx-winner border-show-gold" : "border-white/10"}`} style={{ animationDelay: `${300 + i * 150}ms` }}>
             <span className="font-unbounded text-5xl font-extrabold" style={{ color: t.color }}>{state.scores[i]}</span>
             <span className="font-semibold" style={{ color: t.light }}>Team {t.name}</span>
-            <div className="flex -space-x-2">
-              {state.players.filter((p) => p.team === i).map((p) => <Avatar key={p.id} player={p} src={avatars[p.id]} size={44} />)}
+            <div className="flex max-w-[480px] flex-wrap justify-center gap-x-3 gap-y-4 pb-2">
+              {state.players.filter((p) => p.team === i).map((p) => <Plate key={p.id} player={p} drawing={avatars[p.id]} size={10} />)}
             </div>
           </div>
         ))}

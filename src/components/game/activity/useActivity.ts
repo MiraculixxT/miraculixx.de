@@ -28,7 +28,7 @@ export function useActivity(code: string) {
     emit(op);
   };
 
-  const { connection, notice, send, now } = useGameSocket<ServerMessage, ClientMessage>("activity", code, (msg) => {
+  const { connection, notice, send, now, cameras } = useGameSocket<ServerMessage, ClientMessage>("activity", code, (msg) => {
     switch (msg.t) {
       case "state":
         if (lastTurn.current !== null && lastTurn.current !== msg.state.turnNumber) {
@@ -63,5 +63,5 @@ export function useActivity(code: string) {
     },
   }));
 
-  return { state, avatars, connection, notice, send, feed, now };
+  return { state, avatars, connection, notice, send, feed, now, cameras };
 }

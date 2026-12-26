@@ -22,7 +22,7 @@ export function Avatar({ player, src, size = 48 }: { player: Pick<Player, "name"
 
 const SIZE = 160;
 
-/** Lobby avatar canvas in the player's color, every finished stroke is sent */
+/** Lobby avatar canvas in the player's color, every finished stroke is sent, empty = no drawing */
 export function AvatarEditor({ color, initial, onChange }: { color: string; initial?: string; onChange: (data: string) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const last = useRef<[number, number] | null>(null);
@@ -79,7 +79,7 @@ export function AvatarEditor({ color, initial, onChange }: { color: string; init
     const ctx = canvas.current!.getContext("2d")!;
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, SIZE, SIZE);
-    onChange(canvas.current!.toDataURL("image/png"));
+    onChange("");
   };
 
   return (
@@ -98,7 +98,7 @@ export function AvatarEditor({ color, initial, onChange }: { color: string; init
       />
       <div className="flex min-w-[180px] flex-1 flex-col gap-3">
         <h2 className="font-unbounded text-base font-bold">Dein Avatar</h2>
-        <p className="text-sm leading-relaxed text-show-muted">Male dich selbst in deiner Farbe <b style={{ color }}>●</b>. Beim Start zählt, was gerade zu sehen ist.</p>
+        <p className="text-sm leading-relaxed text-show-muted">Male dich selbst in deiner Farbe <b style={{ color }}>●</b>. Ohne Zeichnung zeigen wir dein Discord-Bild, mit Kamera dein Live-Bild.</p>
         <div className="flex gap-2">
           <ToolButton active={!eraser} onClick={() => setEraser(false)}>Stift</ToolButton>
           <ToolButton active={eraser} onClick={() => setEraser(true)}>Radierer</ToolButton>
