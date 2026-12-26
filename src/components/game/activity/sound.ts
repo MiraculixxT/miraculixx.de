@@ -158,8 +158,9 @@ function fade({ gain }: GainNode, volume: number, at = context!.currentTime) {
 
 /** Starts, stops and adjusts the running loops to match the settings and the game */
 function applyLoops() {
-  const { track, music, sfx } = current();
-  const wanted = new Map([...ambience].map((path) => [path, sfx]));
+  const { track, music } = current();
+  // Ambience is recorded quieter than the songs
+  const wanted = new Map([...ambience].map((path) => [path, Math.min(1, music * 2)]));
   if (musicActive && TRACKS[track]) wanted.set(`music/${TRACKS[track].id}`, music * TRACKS[track].gain);
   loops.forEach((loop, path) => {
     if (wanted.has(path)) return;
