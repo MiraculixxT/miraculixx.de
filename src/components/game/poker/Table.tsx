@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useSecondsLeft } from "../activity/Round";
+import { Cam } from "../camera/Cameras";
 import Controls from "./Controls";
 import ResultDialog from "./Result";
 import { ANSWER_AT } from "./usePokerSounds";
@@ -99,9 +100,11 @@ function Seat({ state, player: p, slot, left }: { state: LobbyView; player: Play
       style={slot && { left: `${slot.x}em`, top: `${slot.y}em` }}
     >
       <div className="pk-cam">
-        <span className="pk-blur" style={{ backgroundImage: `url(${p.avatar})` }} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={p.avatar} alt="" />
+        <Cam id={p.id}>
+          <span className="pk-blur" style={{ backgroundImage: `url(${p.avatar})` }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.avatar} alt="" />
+        </Cam>
       </div>
       {tag && <div className="pk-seat-tag">{tag}</div>}
       {p.answer !== undefined && state.question && (

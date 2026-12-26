@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { playSfx, startAmbience } from "../activity/sound";
 import { useSecondsLeft } from "../activity/Round";
+import { Cam } from "../camera/Cameras";
 import { MAX_LABEL, playerOf, type LobbyView, type Player, type Send } from "./types";
 
 /** Seat center in em on the 100 × 56 em camp and its size */
@@ -122,9 +123,11 @@ function Seat({ state, player: p, slot, stage, tilt }: { state: LobbyView; playe
       <div className="wb-body">
         <div className="wb-log"><span>{p.name}</span>{isMe && <small>(du)</small>}{p.id === state.host && <small>Host</small>}</div>
         <div className="wb-cam">
-          <span className="wb-blur" style={{ backgroundImage: `url(${p.avatar})` }} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.avatar} alt="" />
+          <Cam id={p.id}>
+            <span className="wb-blur" style={{ backgroundImage: `url(${p.avatar})` }} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.avatar} alt="" />
+          </Cam>
           {tag && <span className={`wb-tag wb-tag-${tag === "Am Zug" ? "turn" : tag === "Erraten" || tag === "Fertig" ? "ok" : "wait"}`}>{tag}</span>}
         </div>
         {label && (

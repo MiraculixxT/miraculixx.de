@@ -1,14 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { API_URL } from "@/app/config";
 import { gameToken } from "./api";
+import type { SendSignal } from "./camera/mesh";
 
 export type Connection =
   | { kind: "connecting" }
   | { kind: "open" }
   | { kind: "reconnecting" }
   | { kind: "closed"; title: string; text: string };
+
+type OnSignal = (from: string, data: Parameters<SendSignal>[1]) => void;
+/** joins counts every (re)connect to the lobby */
+export type CameraLink = { joins: number; signal: SendSignal; listen: (fn: OnSignal) => () => void };
 
 const CLOSED: Record<number, { title: string; text: string }> = {
   4003: { title: "Kein Zugang", text: "Dein Account steht nicht auf der Gästeliste." },
@@ -26,6 +31,8 @@ export function useGameSocket<In extends { t: string }, Out>(game: string, code:
   const [notice, setNotice] = useState<string | null>(null);
   const socket = useRef<WebSocket | null>(null);
   const offset = useRef(0);
+  const [joins, setJoins] = useState(0);
+  const onSignal = useRef<OnSignal | null>(null);
   const handler = useRef(onMessage);
   useLayoutEffect(() => { handler.current = onMessage; });
 
@@ -36,8 +43,10 @@ export function useGameSocket<In extends { t: string }, Out>(game: string, code:
   useEffect(() => {
     let alive = true;
     let retry: ReturnType<typeof setTimeout> | undefined;
+    let joined = false;
 
-    const receive = (msg: In & { message?: string; state?: { now: number } }) => {
+    const receive = (msg: In & { message?: string; state?: { now: number }; from?: string; data?: Parameters<SendSignal>[1] }) => {
+      if (msg.t === "rtc") return onSignal.current?.(msg.from!, msg.data!);
       if (msg.t === "error") {
         setNotice(msg.message ?? null);
         setTimeout(() => alive && setNotice(null), 4000);
@@ -45,6 +54,10 @@ export function useGameSocket<In extends { t: string }, Out>(game: string, code:
       }
       if (msg.t === "state" && msg.state) offset.current = msg.state.now - Date.now();
       handler.current(msg);
+      if (msg.t === "state" && !joined) {
+        joined = true;
+        setJoins((n) => n + 1);
+      }
     };
 
     const connect = async () => {
@@ -54,6 +67,7 @@ export function useGameSocket<In extends { t: string }, Out>(game: string, code:
       const ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/game/${game}/ws/${code}`);
       socket.current = ws;
       ws.onopen = () => {
+        joined = false;
         ws.send(JSON.stringify({ t: "auth", token }));
         setConnection({ kind: "open" });
       };
@@ -83,5 +97,12 @@ export function useGameSocket<In extends { t: string }, Out>(game: string, code:
   /** Server time, for turn timers */
   const now = useCallback(() => Date.now() + offset.current, []);
 
-  return { connection, notice, send, now };
+  const signal = useCallback<SendSignal>((to, data) => send({ t: "rtc", to, data } as Out), [send]);
+  const listen = useCallback((fn: OnSignal) => {
+    onSignal.current = fn;
+    return () => { onSignal.current = null; };
+  }, []);
+  const cameras = useMemo<CameraLink>(() => ({ joins, signal, listen }), [joins, signal, listen]);
+
+  return { connection, notice, send, now, cameras };
 }
