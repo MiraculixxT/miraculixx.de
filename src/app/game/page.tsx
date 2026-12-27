@@ -22,9 +22,9 @@ export default function GameHub() {
         <Link href="/game/activity" className="group rounded-3xl border border-white/10 bg-show-panel/90 p-6 transition hover:-translate-y-1 hover:border-show-gold/60">
           <div className="flex items-center justify-between">
             <span className="font-unbounded text-2xl font-extrabold">Activity</span>
-            <span className="rounded-full bg-show-gold px-2.5 py-1 text-xs font-bold tracking-wider text-show-bg">2 TEAMS</span>
+            <span className="rounded-full bg-show-gold px-2.5 py-1 text-xs font-bold tracking-wider text-show-bg">FFA · 2 TEAMS</span>
           </div>
-          <p className="mt-3 text-show-muted">Zeichnen, Tabu-Erklären und Pantomime im Team-Duell. Ab 4 Spielern, live im Browser.</p>
+          <p className="mt-3 text-show-muted">Zeichnen, Tabu-Erklären und Pantomime im Team-Duell oder jeder gegen jeden. Ab 3 Spielern, live im Browser.</p>
           <span className="mt-5 inline-block font-semibold text-show-gold group-hover:text-white">Lobby öffnen →</span>
         </Link>
         <Link href="/game/blocks" className="group rounded-3xl border border-white/10 bg-show-panel/90 p-6 transition hover:-translate-y-1 hover:border-show-gold/60">
