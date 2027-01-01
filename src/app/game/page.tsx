@@ -51,6 +51,14 @@ export default function GameHub() {
           <p className="mt-3 text-show-muted">Zettel auf der Stirn und Fragen am Lagerfeuer. 2 bis 8 Spieler, der Letzte wird geholt.</p>
           <span className="mt-5 inline-block font-semibold text-show-gold group-hover:text-white">Lobby öffnen →</span>
         </Link>
+        <Link href="/game/thisorthat" className="group rounded-3xl border border-white/10 bg-show-panel/90 p-6 transition hover:-translate-y-1 hover:border-show-gold/60">
+          <div className="flex items-center justify-between">
+            <span className="font-unbounded text-2xl font-extrabold">This or That</span>
+            <span className="rounded-full bg-show-gold px-2.5 py-1 text-xs font-bold tracking-wider text-show-bg">FFA</span>
+          </div>
+          <p className="mt-3 text-show-muted">Trolley-Probleme und Geschmacksfragen: Was haben Claude, Gemini, GPT, Grok und Qwen geantwortet? 2 bis 8 Spieler.</p>
+          <span className="mt-5 inline-block font-semibold text-show-gold group-hover:text-white">Lobby öffnen →</span>
+        </Link>
       </div>
     </main>
   );

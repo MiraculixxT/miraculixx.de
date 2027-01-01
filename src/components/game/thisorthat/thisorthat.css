@@ -1,0 +1,138 @@
+/* 1 --u = 10 px of a 1280 × 800 screen, the whole board scales with it. Text never gets smaller than readable */
+.tt { --u: clamp(5.2px, min(.78vw, 1.25vh), 20px); display: flex; flex-direction: column; flex: 1; min-height: 100dvh; background: #0f1030; color: #0f1030 }
+.tt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; min-height: calc(var(--u) * 7.2); padding: .6rem calc(var(--u) * 3.2); font-size: 15px }
+.tt-players { display: flex; flex-wrap: wrap; gap: .4rem 1rem }
+.tt-players li { display: flex; align-items: center; gap: .5rem; color: #f4f2ff; transition: opacity .2s }
+.tt-field { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden }
+.tt-question {
+  position: relative; align-self: center; width: min(calc(var(--u) * 92), 100% - 1.5rem); margin-top: calc(var(--u) * 1.8); padding: calc(var(--u) * 1.8) calc(var(--u) * 3.4); border-radius: calc(var(--u) * 2.4);
+  background: #0f1030; color: #f4f2ff; font: 700 max(16px, calc(var(--u) * 2.1))/1.4 var(--font-unbounded), sans-serif; text-align: center; text-wrap: balance;
+}
+.tt-question small { display: block; margin-bottom: .3em; font: 600 max(13px, calc(var(--u) * 1.4))/1.3 var(--font-inter), sans-serif; color: #b9b8e3 }
+.tt-field h2 { font-family: var(--font-unbounded), sans-serif; font-weight: 800; line-height: 1.2; overflow-wrap: break-word }
+.tt-bot { flex: none; color: #0f1030; width: calc(var(--u) * 7.2); height: calc(var(--u) * 7.2) }
+:is(.tt-bot-lobby, .tt-card .tt-bot) { color: #b9b8e3 }
+.tt-bot-lobby { width: 52px; height: 52px }
+.tt-scene { position: relative; flex: none; margin-top: auto }
+
+.tt-dock { display: flex; gap: calc(var(--u) * 1.2); align-items: stretch; padding: calc(var(--u) * 1.8) calc(var(--u) * 3.2) calc(var(--u) * 1.8) max(calc(var(--u) * 3.2), 116px); color: #f4f2ff }
+.tt-action {
+  display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: .2em; width: max(180px, calc(var(--u) * 20)); min-height: 64px; padding: .6em; border-radius: 18px;
+  background: #ffc83d; color: #0f1030; font: 800 max(15px, calc(var(--u) * 1.7))/1.3 var(--font-unbounded), sans-serif; text-align: center; transition: filter .15s, transform .15s;
+}
+.tt-action small { font: 600 14px var(--font-inter), sans-serif }
+.tt-action:is(button):hover:enabled { filter: brightness(1.1) }
+.tt-action:is(button):active:enabled { transform: scale(.97) }
+.tt-action:disabled { opacity: .45; cursor: not-allowed }
+.tt-wait { background: #1b1d4a; color: #b9b8e3; font: 600 15px/1.4 var(--font-inter), sans-serif }
+.tt-host { display: flex; flex: none; flex-direction: column; gap: .4rem }
+.tt-host .tt-action { flex: 1 }
+.tt-finish { min-height: 28px; font-size: 14px; font-weight: 600; color: #b9b8e3 }
+.tt-finish:hover { color: #fff }
+.tt-root :is(button, input, a):focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+.tt-hint { align-self: center; max-width: 40rem; margin-right: auto; font-size: 16px; line-height: 1.5; color: #b9b8e3 }
+
+/* Moral: the switch between A and B */
+.tt-moral .tt-field { background: linear-gradient(90deg, #ff5a6e 50%, #4d8bff 50%) }
+.tt-options { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: calc(var(--u) * 2.4); padding: 0 calc(var(--u) * 4) }
+.tt-options > div { display: flex; align-items: center; gap: calc(var(--u) * 1.8); min-width: 0 }
+.tt-options > div > div { min-width: 0 }
+.tt-options > :last-child { flex-direction: row-reverse; text-align: right }
+.tt-letter { flex: none; font: 800 calc(var(--u) * 8.4)/1 var(--font-unbounded), sans-serif }
+.tt-options h2 { font-size: max(15px, calc(var(--u) * 2.5)) }
+.tt-options p { margin-top: .2em; font-size: max(14px, calc(var(--u) * 1.7)); font-weight: 600 }
+.tt-bubble-row { position: relative; min-height: calc(var(--u) * 2); padding: calc(var(--u) * 1.4) calc(var(--u) * 4) }
+.tt-reveal .tt-bubble-row { min-height: calc(var(--u) * 15) }
+.tt-bubble { display: flex; align-items: center; gap: calc(var(--u) * 2); width: min(calc(var(--u) * 56), 100%); min-height: calc(var(--u) * 12); padding: calc(var(--u) * 1.6) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2.4); background: #f4f2ff }
+.tt-bubble-b { margin-left: auto }
+.tt-bubble .tt-bot { width: calc(var(--u) * 9.5); height: calc(var(--u) * 9.5) }
+.tt-bubble h2 { font-size: max(15px, calc(var(--u) * 1.7)) }
+.tt-bubble p { margin-top: .25em; font-size: max(16px, calc(var(--u) * 1.95)); font-weight: 600; line-height: 1.35; text-wrap: pretty }
+.tt-moral .tt-scene { height: calc(var(--u) * 24) }
+.tt-moral.tt-reveal .tt-question { margin-top: 0; width: 100%; border-radius: 0; padding-block: .2em .9em; font: 600 max(15px, calc(var(--u) * 1.8))/1.4 var(--font-inter), sans-serif }
+.tt-switch { position: absolute; left: 50%; bottom: 0; width: calc(var(--u) * 128); height: calc(var(--u) * 24); max-width: none; margin-left: calc(var(--u) * -64); overflow: visible }
+.tt-objects, .tt-riders { position: absolute; bottom: calc(var(--u) * 14.2); display: flex; align-items: flex-end }
+.tt-objects svg { flex: none; width: calc(var(--u) * 8.8); height: calc(var(--u) * 11) }
+.tt-many svg { width: calc(var(--u) * 5.4); height: calc(var(--u) * 6.8) }
+.tt-many svg + svg { margin-left: calc(var(--u) * -2.5) }
+.tt-on-a { left: calc(var(--u) * 1.4) }
+.tt-on-b { right: calc(var(--u) * 1.4) }
+.tt-riders { flex-wrap: wrap-reverse; justify-content: center; gap: calc(var(--u) * .6) }
+.tt-riders-A { left: calc(var(--u) * 18); right: calc(50% + var(--u) * 7) }
+.tt-riders-B { right: calc(var(--u) * 18); left: calc(50% + var(--u) * 7) }
+.tt-cards { flex: 1; display: grid; grid-template-columns: repeat(var(--models), minmax(0, 1fr)); gap: calc(var(--u) * 1.2) }
+.tt-card { display: flex; flex-direction: column; justify-content: space-between; gap: .5rem; padding: 10px 12px 12px; border-radius: 18px; background: #1b1d4a }
+.tt-card-name { display: flex; align-items: center; gap: .6rem; font-size: 17px }
+.tt-card-name b { flex: 1 }
+.tt-card .tt-bot { width: 40px; height: 40px }
+.tt-ab { display: flex; gap: .5rem }
+.tt-ab button, .tt-badge { border-radius: 12px; background: #33377a; font: 800 18px var(--font-unbounded), sans-serif; transition: background .15s }
+.tt-ab button { flex: 1; min-width: 44px; height: 46px }
+.tt-ab button:hover:enabled { filter: brightness(1.2) }
+.tt-badge { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; font-size: 17px }
+:is(.tt-ab button, .tt-badge).tt-is-A { background: #ff5a6e; color: #0f1030 }
+:is(.tt-ab button, .tt-badge).tt-is-B { background: #4d8bff; color: #0f1030 }
+.tt-right { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; min-height: 34px; padding-left: 3px; font-size: 14px; color: #b9b8e3 }
+
+/* Slider: all bots ride one cart between the two poles */
+.tt-slider .tt-dock { padding-block: calc(var(--u) * 1.4) }
+.tt-slider .tt-host { flex-direction: row-reverse; align-items: center; gap: 1.5rem }
+.tt-slider .tt-field { background: #ffc83d }
+.tt-pole-a, .tt-pole-b { position: absolute; inset: 0 }
+.tt-pole-a { background: repeating-conic-gradient(from 5deg at 50% 62%, #ffc83d 0 10deg, #ffd76e 0 20deg) }
+.tt-pole-b { background: repeating-conic-gradient(from 5deg at 50% 62%, #a46bff 0 10deg, #b384ff 0 20deg); clip-path: polygon(55% 0, 100% 0, 100% 100%, 45% 100%) }
+:is(.tt-pole-a, .tt-pole-b)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 15.2); background: #e39a1c }
+.tt-pole-b::after { background: #7a41d8 }
+.tt-slider .tt-question { padding-block: calc(var(--u) * 1.4); width: min(calc(var(--u) * 78), 100% - 1.5rem); font-size: max(17px, calc(var(--u) * 2.4)) }
+.tt-shares { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; height: calc(var(--u) * 14); padding: calc(var(--u) * 1.6) calc(var(--u) * 4.4) }
+.tt-shares > div { min-width: 0 }
+.tt-shares > :last-child { text-align: right }
+.tt-shares h2 { font-size: max(16px, calc(var(--u) * 2.8)) }
+.tt-shares b { display: block; font: 800 calc(var(--u) * (4.4 + var(--share) * .07))/1.1 var(--font-unbounded), sans-serif; white-space: nowrap }
+.tt-slider .tt-scene { height: calc(var(--u) * 34) }
+.tt-rail { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 13.4); height: calc(var(--u) * 1.4); min-height: 6px; border-top: calc(var(--u) * .5) solid #f4f2ff; background: #0f1030; box-shadow: 0 calc(var(--u) * -.4) #0f1030 }
+.tt-rope { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 18.4); height: calc(var(--u) * 1.1); border: 2px solid #0f1030; border-width: 2px 0; background: repeating-linear-gradient(115deg, #f4f2ff 0 12px, #b9b8e3 12px 18px) }
+.tt-scale { position: absolute; top: 0; bottom: 0; left: max(13.3%, calc(var(--u) * 15)); right: max(13.3%, calc(var(--u) * 15)) }
+.tt-scale i { position: absolute; top: calc(100% - var(--u) * 12.6); width: 4px; height: calc(var(--u) * .9); margin-left: -2px; border-radius: 2px; background: #0f1030 }
+.tt-scale .tt-tick { height: calc(var(--u) * 1.6) }
+.tt-scale .tt-tick-big { height: calc(var(--u) * 2.6) }
+.tt-rider { position: absolute; bottom: calc(var(--u) * 20); width: calc(var(--u) * 6.4); margin-left: calc(var(--u) * -3.2) }
+.tt-rider .tt-bot { display: block; width: 100%; height: calc(var(--u) * 6.4) }
+.tt-split .tt-rider { bottom: calc(var(--u) * 24.5) }
+.tt-answer { position: absolute; left: 50%; bottom: calc(100% + 4px); width: max(58px, calc(var(--u) * 7.6)); padding: .25em 0 .3em; border-radius: 10px; background: #0f1030; color: #f4f2ff; font-size: max(13px, calc(var(--u) * 1.35)); font-weight: 600; line-height: 1.3; text-align: center; translate: -50% }
+.tt-answer b { display: block; font-size: 1.25em }
+.tt-cart-box { position: absolute; bottom: calc(var(--u) * 13.4); width: 0 }
+.tt-cart { width: calc(var(--u) * 28); height: calc(var(--u) * 9); max-width: none; margin-left: calc(var(--u) * -14); translate: 0 calc(var(--u) * 1.2) }
+.tt-reveal :is(.tt-rider, .tt-cart-box) { transition: left .9s cubic-bezier(.3, 1.3, .5, 1), bottom .5s ease-out }
+.tt-reveal .tt-shares b { transition: font-size .9s ease-out }
+.tt-poles { position: absolute; left: 0; bottom: calc(var(--u) * 14.2); width: 100%; height: calc(var(--u) * 10.4); overflow: visible; stroke: #0f1030; stroke-width: 4px; stroke-linecap: round }
+.tt-dot { position: absolute; bottom: calc(var(--u) * 13.5); width: 14px; height: 14px; margin-left: -7px; border: 3px solid #0f1030; border-radius: 50%; background: #f4f2ff }
+.tt-tip { position: absolute; top: calc(100% - var(--u) * 9.6); width: 60px; margin-left: -30px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px }
+.tt-tip b { padding: 0 .5em; border-radius: 8px; background: #0f1030; color: #7be8ae }
+.tt-scale input { position: absolute; left: -8px; top: 0; width: calc(100% + 16px); height: 100%; margin: 0; opacity: 0; cursor: grab }
+.tt-scale input:active { cursor: grabbing }
+.tt-scale:has(input:focus-visible) .tt-cart { outline: 3px solid #fff; outline-offset: 4px; border-radius: 12px }
+
+@media (max-width: 899px) {
+  .tt-dock { flex-direction: column; padding: 12px }
+  .tt-action, .tt-host { width: 100% }
+  .tt-moral .tt-cards { grid-template-columns: 1fr }
+  .tt-card { flex-direction: row; align-items: center; padding: 8px 12px }
+  .tt-card-name { flex: 1 }
+  .tt-ab { flex: none }
+  .tt-ab button { width: 64px }
+  .tt-right { justify-content: flex-end }
+  .tt-slider .tt-host { flex-direction: column; align-items: stretch; gap: .4rem }
+  .tt-moral .tt-scene { height: calc(var(--u) * 34) }
+  .tt-riders .tt-bot { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6) }
+  .tt-riders-A { left: calc(var(--u) * 17); right: calc(50% + var(--u) * 6) }
+  .tt-riders-B { right: calc(var(--u) * 17); left: calc(50% + var(--u) * 6) }
+  .tt-shares { height: auto; min-height: 100px }
+  .tt-slider .tt-scene { height: 230px; margin-bottom: 24px }
+  :is(.tt-pole-a, .tt-pole-b)::after { height: calc(var(--u) * 15.2 + 24px) }
+  /* The music box would cover the dock */
+  .tt-root:has(.tt) div:has(> .boombox) { top: .5rem; right: .5rem; bottom: auto; left: auto; scale: .7; transform-origin: 100% 0 }
+  .tt-head { padding-right: 84px }
+  .tt-head a > :nth-child(2) { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .tt-reveal :is(.tt-rider, .tt-cart-box, .tt-shares b) { transition: none } }
